@@ -43,6 +43,11 @@
                   radial-gradient(circle at 12% 72%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 24%, transparent 24.5%),
                   linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
     }
+    .challenge-poster {
+      background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.14) 18%, transparent 18.5%),
+                  radial-gradient(circle at 12% 72%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 24%, transparent 24.5%),
+                  linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-white text-gray-900">
@@ -117,7 +122,7 @@
   </main>
 
   <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/40 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-gray-100 space-y-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold text-gray-900">항목 추가</h2>
         <button id="closeModalBtn" type="button" class="text-gray-400 hover:text-gray-700 text-xl leading-none">&times;</button>
@@ -148,9 +153,20 @@
           <input id="itemTitle" type="text" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">원본 URL</label>
-          <input id="itemUrl" type="url" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
+          <label class="block text-xs font-medium text-gray-600 mb-1">원본 링크 URL</label>
+          <input id="itemUrl" type="url" required placeholder="https://..." class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
         </div>
+
+        <div class="space-y-2 p-3 rounded-xl bg-green-50/70 border border-green-100">
+          <label class="block text-xs font-bold text-green-800">썸네일 사진 (인스타·트위터·챌린지·브이로그·위버스라이브 공용)</label>
+          <p class="text-[11px] text-gray-500">유튜브와 위버스 라이브는 자동 추출되며, 인스타·트위터·직접 올릴 사진은 파일 선택 또는 이미지 URL을 입력하세요.</p>
+          <input id="itemThumbFile" type="file" accept="image/*" class="block w-full text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700" />
+          <input id="itemThumbUrl" type="text" placeholder="예: images/thumb_250709.jpg 또는 https://..." class="w-full px-3 py-2 text-xs bg-white border border-green-200 rounded-xl" />
+          <div id="thumbPreviewWrap" class="hidden pt-1">
+            <img id="thumbPreviewImg" src="" alt="미리보기" class="w-full h-36 object-cover rounded-lg border border-green-200" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">멤버 (쉼표 구분)</label>
@@ -170,7 +186,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "youngjae_green_archive_v4";
+    const STORAGE_KEY = "youngjae_green_archive_v6";
+    const WEVERSE_THUMB_CACHE_KEY = "youngjae_weverse_thumb_cache_v1";
     const MAX_DATE = "2026-12-31";
 
     const CATEGORY_ORDER = [
@@ -199,8 +216,7 @@
       vlog: "브이로그"
     };
 
-    // [날짜, 카테고리, 제목, [멤버], 방송사/종류메모, 원본URL]
-    // 24/7 log 또는 247shared로 입력된 항목은 자동으로 "vlog"(브이로그)로 통합됩니다.
+    // [날짜, 카테고리, 제목, [멤버], 방송사/종류메모, 원본URL, 썸네일이미지URL(선택)]
     const RAW_ENTRIES = [
        ["2024-01-23", "fancam", "첫 만남은 계획대로 되지 않아", [], "TWS: Debut Show", "https://youtu.be/OYK9DHYPXDw?feature=shared"],
       ["2024-01-23", "fancam", "BFF", [], "TWS: Debut Show", "https://youtu.be/P6yRJpJrl0U?si=pwTtN0I9dbTwu46g"],
@@ -476,7 +492,6 @@
       ["2025-05-04", "challenge", "#마음따라뛰는건멋지지않아 ❔", [], "챌린지", "https://youtube.com/shorts/-IPuhv04h1s"],
       ["2025-05-05", "challenge", "#마음따라뛰는건멋지지않아 ❔", ["한진"], "챌린지", "https://youtube.com/shorts/m6-drFy2YGQ"],
       ["2025-05-05", "instagram", "🎤🦖", ["도훈"], "", "https://www.instagram.com/p/DJQdxIbBsYF"]
-    
     ];
 
     function normalizeCategory(cat) {
@@ -516,12 +531,15 @@
       title: item[2],
       members: item[3] || [],
       memo: item[4] || "",
-      url: item[5]
+      url: item[5],
+      thumb: item[6] || ""
     }));
 
     const params = new URLSearchParams(window.location.search);
     let isAdmin = params.get("admin") === "1";
     let logoClicks = 0;
+    let currentThumbDataUrl = "";
+    const weverseFetchQueue = new Set();
 
     let state = {
       category: "all",
@@ -529,6 +547,50 @@
       sortDesc: true,
       items: []
     };
+
+    function getWeverseCache() {
+      try {
+        return JSON.parse(localStorage.getItem(WEVERSE_THUMB_CACHE_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setWeverseCache(url, imageUrl) {
+      try {
+        const cache = getWeverseCache();
+        cache[url] = imageUrl;
+        localStorage.setItem(WEVERSE_THUMB_CACHE_KEY, JSON.stringify(cache));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 위버스 라이브 URL에서 OG 썸네일 자동 추출
+    async function fetchWeverseLiveThumbnail(liveUrl) {
+      if (!liveUrl || weverseFetchQueue.has(liveUrl)) return;
+      const cache = getWeverseCache();
+      if (cache[liveUrl] !== undefined) return;
+
+      weverseFetchQueue.add(liveUrl);
+      try {
+        const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(liveUrl)}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("fetch failed");
+        const json = await res.json();
+        const imgUrl = json?.data?.image?.url || json?.data?.logo?.url || "";
+        if (imgUrl && !imgUrl.includes("weverse_logo")) {
+          setWeverseCache(liveUrl, imgUrl);
+          renderGrid();
+        } else {
+          setWeverseCache(liveUrl, "");
+        }
+      } catch (err) {
+        setWeverseCache(liveUrl, "");
+      } finally {
+        weverseFetchQueue.delete(liveUrl);
+      }
+    }
 
     function syncAdminUI() {
       const bar = document.getElementById("adminToolbar");
@@ -551,7 +613,8 @@
               .filter(item => item.date <= MAX_DATE)
               .map(item => ({
                 ...item,
-                category: normalizeCategory(item.category)
+                category: normalizeCategory(item.category),
+                thumb: item.thumb || ""
               }));
           }
         }
@@ -562,7 +625,11 @@
     }
 
     function saveItems() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+      } catch (e) {
+        alert("브라우저 저장 용량을 초과했습니다. 이미지 URL이나 작은 이미지를 사용해 주세요.");
+      }
     }
 
     function formatDotDate(isoDate) {
@@ -625,6 +692,71 @@
       />`;
     }
 
+    // 공통 커스텀/유튜브/위버스라이브 썸네일 렌더러
+    function buildMediaBlock(item, options) {
+      const {
+        aspectClass = "aspect-[4/3]",
+        posterClass = "wv-poster",
+        badgeLabel = "",
+        displayTitle = item.title,
+        isVertical = false,
+        showPlayCircle = false
+      } = options;
+
+      const dotDate = formatDotDate(item.date);
+      const ytId = extractYoutubeId(item.url);
+      let customThumb = String(item.thumb || "").trim();
+
+      // 위버스 라이브의 경우 캐시된 썸네일 또는 자동 추출 트리거
+      if (!customThumb && normalizeCategory(item.category) === "wv-live" && item.url) {
+        const cache = getWeverseCache();
+        if (cache[item.url]) {
+          customThumb = cache[item.url];
+        } else if (cache[item.url] === undefined) {
+          fetchWeverseLiveThumbnail(item.url);
+        }
+      }
+
+      const fallbackPoster = `<div class="w-full h-full flex flex-col justify-between p-4 ${posterClass} text-white">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+          ${escapeHtml(badgeLabel)} · ${escapeHtml(dotDate)}
+        </div>
+        ${showPlayCircle ? `<div class="w-10 h-10 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-sm">&#9654;</div>` : ""}
+        <div class="text-xs sm:text-[13px] font-bold text-white line-clamp-2">
+          ${escapeHtml(displayTitle)}
+        </div>
+      </div>`;
+
+      const fallbackHiddenPoster = `<div style="display:none;" class="w-full h-full flex-col justify-between p-4 ${posterClass} text-white">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+          ${escapeHtml(badgeLabel)} · ${escapeHtml(dotDate)}
+        </div>
+        ${showPlayCircle ? `<div class="w-10 h-10 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-sm">&#9654;</div>` : ""}
+        <div class="text-xs sm:text-[13px] font-bold text-white line-clamp-2">
+          ${escapeHtml(displayTitle)}
+        </div>
+      </div>`;
+
+      let inner = "";
+      if (customThumb) {
+        inner = `<img
+          src="${escapeHtml(customThumb)}"
+          alt="${escapeHtml(displayTitle)}"
+          loading="lazy"
+          onerror="this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }"
+          class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition duration-300"
+        />${fallbackHiddenPoster}`;
+      } else if (ytId) {
+        inner = `${getYoutubeThumbImg(ytId, displayTitle, isVertical)}${fallbackHiddenPoster}`;
+      } else {
+        inner = fallbackPoster;
+      }
+
+      return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block ${aspectClass} w-full overflow-hidden bg-gray-100">
+        ${inner}
+      </a>`;
+    }
+
     function getFancamTag(item) {
       if (item.memo) {
         const parts = item.memo.split("·").map(s => s.trim()).filter(Boolean);
@@ -635,26 +767,20 @@
     }
 
     function renderFancamCard(item) {
-      const ytId = extractYoutubeId(item.url);
       const songTitle = cleanFancamTitle(item.title);
       const tagText = getFancamTag(item);
       const dotDate = formatDotDate(item.date);
 
-      const mediaHtml = ytId
-        ? `${getYoutubeThumbImg(ytId, songTitle, false)}
-           <div class="hidden w-full h-full flex-col justify-between p-5 bg-gradient-to-br from-sky-600 to-blue-700 text-white">
-             <span class="text-[11px] font-bold uppercase opacity-90">FANCAM · ${escapeHtml(dotDate)}</span>
-             <span class="text-sm font-bold line-clamp-2">${escapeHtml(songTitle)}</span>
-           </div>`
-        : `<div class="w-full h-full flex flex-col justify-between p-5 bg-gradient-to-br from-sky-600 to-blue-700 text-white">
-             <span class="text-[11px] font-bold uppercase opacity-90">FANCAM · ${escapeHtml(dotDate)}</span>
-             <span class="text-sm font-bold line-clamp-2">${escapeHtml(songTitle)}</span>
-           </div>`;
+      const mediaHtml = buildMediaBlock(item, {
+        aspectClass: "aspect-video",
+        posterClass: "twitter-poster",
+        badgeLabel: "FANCAM",
+        displayTitle: songTitle,
+        isVertical: false
+      });
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-sky-300 hover:shadow-md transition flex flex-col">
-        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-video w-full overflow-hidden bg-gray-100">
-          ${mediaHtml}
-        </a>
+        ${mediaHtml}
         <div class="px-4 py-3.5 flex flex-col gap-1.5">
           <div class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</div>
           <div class="flex items-center flex-wrap gap-2">
@@ -673,15 +799,16 @@
       const dotDate = formatDotDate(item.date);
       const cleanTitle = cleanInstagramTitle(item.title);
 
+      const mediaHtml = buildMediaBlock(item, {
+        aspectClass: "aspect-[4/3]",
+        posterClass: "insta-poster",
+        badgeLabel: "INSTAGRAM",
+        displayTitle: cleanTitle,
+        isVertical: false
+      });
+
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-rose-300 hover:shadow-md transition flex flex-col">
-        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-[4/3] w-full overflow-hidden insta-poster p-4 flex flex-col justify-between text-white">
-          <div class="text-[10px] font-extrabold tracking-wider uppercase text-white/90">
-            INSTAGRAM · ${escapeHtml(dotDate)}
-          </div>
-          <div class="text-xs sm:text-[13px] font-bold text-white truncate">
-            ${escapeHtml(cleanTitle)}
-          </div>
-        </a>
+        ${mediaHtml}
         <div class="px-4 py-3.5 flex flex-col gap-1.5">
           <div class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</div>
           <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-bold text-gray-900 group-hover:text-rose-700 line-clamp-2 leading-snug">
@@ -692,29 +819,23 @@
     }
 
     function renderChallengeCard(item) {
-      const ytId = extractYoutubeId(item.url);
       const dotDate = formatDotDate(item.date);
       const members = (item.members || []).filter(m => m !== "영재");
 
-      const mediaHtml = ytId
-        ? `${getYoutubeThumbImg(ytId, item.title, true)}
-           <div class="hidden w-full h-full flex-col justify-between p-5 bg-gradient-to-br from-violet-600 to-purple-700 text-white">
-             <span class="text-[11px] font-bold uppercase opacity-90">CHALLENGE · ${escapeHtml(dotDate)}</span>
-             <span class="text-sm font-bold line-clamp-2">${escapeHtml(item.title)}</span>
-           </div>`
-        : `<div class="w-full h-full flex flex-col justify-between p-5 bg-gradient-to-br from-violet-600 to-purple-700 text-white">
-             <span class="text-[11px] font-bold uppercase opacity-90">CHALLENGE · ${escapeHtml(dotDate)}</span>
-             <span class="text-sm font-bold line-clamp-2">${escapeHtml(item.title)}</span>
-           </div>`;
+      const mediaHtml = buildMediaBlock(item, {
+        aspectClass: "aspect-[9/16]",
+        posterClass: "challenge-poster",
+        badgeLabel: "CHALLENGE",
+        displayTitle: item.title,
+        isVertical: true
+      });
 
       const memberBadgesHtml = members.length
         ? `<div class="flex items-center flex-wrap gap-1">${members.map(m => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-50 text-amber-700">${escapeHtml(m)}</span>`).join("")}</div>`
         : "";
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-violet-300 hover:shadow-md transition flex flex-col">
-        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-[9/16] w-full overflow-hidden bg-gray-100">
-          ${mediaHtml}
-        </a>
+        ${mediaHtml}
         <div class="px-4 py-3.5 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
@@ -728,29 +849,23 @@
     }
 
     function renderDefaultCard(item) {
-      const ytId = extractYoutubeId(item.url);
       const dotDate = formatDotDate(item.date);
       const cat = normalizeCategory(item.category);
       const catLabel = CATEGORY_LABELS[cat] || cat;
       const posterClass = cat === "twitter" ? "twitter-poster" : "wv-poster";
+      const aspectClass = cat === "vlog" ? "aspect-video" : "aspect-[4/3]";
 
-      const mediaHtml = ytId
-        ? `${getYoutubeThumbImg(ytId, item.title, false)}
-           <div class="hidden w-full h-full flex-col justify-between p-4 ${posterClass} text-white">
-             <div class="text-[10px] font-extrabold uppercase tracking-wider text-white/90">${escapeHtml(catLabel)} · ${escapeHtml(dotDate)}</div>
-             <div class="w-10 h-10 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-sm">&#9654;</div>
-             <div class="text-xs font-bold truncate">${escapeHtml(item.title)}</div>
-           </div>`
-        : `<div class="w-full h-full flex flex-col justify-between p-4 ${posterClass} text-white">
-             <div class="text-[10px] font-extrabold uppercase tracking-wider text-white/90">${escapeHtml(catLabel)} · ${escapeHtml(dotDate)}</div>
-             <div class="w-10 h-10 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-sm">&#9654;</div>
-             <div class="text-xs font-bold truncate">${escapeHtml(item.title)}</div>
-           </div>`;
+      const mediaHtml = buildMediaBlock(item, {
+        aspectClass,
+        posterClass,
+        badgeLabel: catLabel,
+        displayTitle: item.title,
+        isVertical: false,
+        showPlayCircle: cat === "wv-live" || cat === "vlog"
+      });
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-green-400 hover:shadow-md transition flex flex-col">
-        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-[4/3] w-full overflow-hidden bg-gray-100">
-          ${mediaHtml}
-        </a>
+        ${mediaHtml}
         <div class="px-4 py-3.5 flex flex-col gap-1.5">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-full border border-green-300 bg-green-50 text-green-700 text-[11px] font-bold">${escapeHtml(catLabel)}</span>
@@ -850,13 +965,74 @@
       renderGrid();
     }
 
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     const modal = document.getElementById("itemModal");
     const form = document.getElementById("itemForm");
+    const thumbFileInput = document.getElementById("itemThumbFile");
+    const thumbUrlInput = document.getElementById("itemThumbUrl");
+    const thumbPreviewWrap = document.getElementById("thumbPreviewWrap");
+    const thumbPreviewImg = document.getElementById("thumbPreviewImg");
+
+    function updateThumbPreview(src) {
+      const clean = String(src || "").trim();
+      if (clean) {
+        thumbPreviewImg.src = clean;
+        thumbPreviewWrap.classList.remove("hidden");
+      } else {
+        thumbPreviewImg.src = "";
+        thumbPreviewWrap.classList.add("hidden");
+      }
+    }
+
+    thumbFileInput.addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        currentThumbDataUrl = await compressImageToDataUrl(file);
+        thumbUrlInput.value = "";
+        updateThumbPreview(currentThumbDataUrl);
+      } catch (err) {
+        alert("이미지를 불러올 수 없습니다.");
+      }
+    });
+
+    thumbUrlInput.addEventListener("input", () => {
+      if (thumbUrlInput.value.trim()) {
+        currentThumbDataUrl = "";
+        thumbFileInput.value = "";
+        updateThumbPreview(thumbUrlInput.value.trim());
+      } else {
+        updateThumbPreview("");
+      }
+    });
 
     function openModal() {
       form.reset();
+      currentThumbDataUrl = "";
+      updateThumbPreview("");
       document.getElementById("itemDate").value = "2026-07-05";
-      document.getElementById("itemCategory").value = "fancam";
+      document.getElementById("itemCategory").value = "instagram";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -873,6 +1049,8 @@
         .map(s => s.trim())
         .filter(Boolean);
 
+      const thumbValue = currentThumbDataUrl || thumbUrlInput.value.trim();
+
       const entry = {
         id: "yj_" + Date.now(),
         date: document.getElementById("itemDate").value,
@@ -880,7 +1058,8 @@
         title: document.getElementById("itemTitle").value.trim(),
         url: document.getElementById("itemUrl").value.trim(),
         members,
-        memo: document.getElementById("itemMemo").value.trim()
+        memo: document.getElementById("itemMemo").value.trim(),
+        thumb: thumbValue
       };
 
       state.items.push(entry);
@@ -941,7 +1120,7 @@
           if (Array.isArray(data)) {
             state.items = data
               .filter(i => i.date <= MAX_DATE)
-              .map(i => ({ ...i, category: normalizeCategory(i.category) }));
+              .map(i => ({ ...i, category: normalizeCategory(i.category), thumb: i.thumb || "" }));
             saveItems();
             render();
           }
@@ -957,4 +1136,9 @@
   </script>
 </body>
 </html>
-     
+
+
+
+      
+    
+   
