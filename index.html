@@ -48,19 +48,12 @@
 <body class="min-h-screen bg-white text-gray-900">
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#" id="brandResetBtn" class="flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight text-green-600">
+      <button id="brandResetBtn" type="button" class="flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight text-green-600 text-left">
         <span class="w-2.5 h-2.5 rounded-full bg-green-600 inline-block"></span>
         <span>YOUNGJAE ARCHIVE</span>
-      </a>
+      </button>
 
-      <div class="flex items-center gap-2">
-        <button
-          id="sortToggleBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold transition"
-        >
-          <span id="sortLabel">최신순</span>
-        </button>
+      <div id="adminToolbar" class="hidden items-center gap-2">
         <button
           id="openAddBtn"
           type="button"
@@ -71,12 +64,12 @@
         <button
           id="exportBtn"
           type="button"
-          class="hidden sm:inline-flex px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition"
+          class="px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition"
         >
           JSON 내보내기
         </button>
         <label
-          class="hidden sm:inline-flex px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition cursor-pointer"
+          class="px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition cursor-pointer"
         >
           JSON 가져오기
           <input id="importInput" type="file" accept="application/json" class="hidden" />
@@ -97,7 +90,23 @@
 
     <div class="flex items-center justify-between gap-3">
       <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
-      <div id="yearChips" class="hidden md:flex items-center gap-1.5 shrink-0"></div>
+
+      <div class="inline-flex items-center rounded-full bg-gray-100 p-1 shrink-0">
+        <button
+          id="sortDescBtn"
+          type="button"
+          class="px-3 py-1 rounded-full text-xs font-bold transition bg-white text-gray-900 shadow-sm"
+        >
+          최신순
+        </button>
+        <button
+          id="sortAscBtn"
+          type="button"
+          class="px-3 py-1 rounded-full text-xs font-bold transition text-gray-500 hover:text-gray-800"
+        >
+          오래된순
+        </button>
+      </div>
     </div>
 
     <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -130,8 +139,7 @@
               <option value="fancam">직캠</option>
               <option value="cover">커버</option>
               <option value="challenge">챌린지</option>
-              <option value="log-247">24/7 log</option>
-              <option value="shared-247">247shared</option>
+              <option value="vlog">브이로그</option>
             </select>
           </div>
         </div>
@@ -149,7 +157,7 @@
             <input id="itemMembers" type="text" placeholder="예: 도훈, 지훈" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">방송사/종류 메모 (예: 뮤직뱅크, 인기가요)</label>
+            <label class="block text-xs font-medium text-gray-600 mb-1">방송사/종류 메모</label>
             <input id="itemMemo" type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
           </div>
         </div>
@@ -162,7 +170,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "youngjae_green_archive_v3";
+    const STORAGE_KEY = "youngjae_green_archive_v4";
     const MAX_DATE = "2026-12-31";
 
     const CATEGORY_ORDER = [
@@ -175,8 +183,7 @@
       "fancam",
       "cover",
       "challenge",
-      "log-247",
-      "shared-247"
+      "vlog"
     ];
 
     const CATEGORY_LABELS = {
@@ -189,82 +196,78 @@
       fancam: "직캠",
       cover: "커버",
       challenge: "챌린지",
-      "log-247": "24/7 log",
-      "shared-247": "247shared"
+      vlog: "브이로그"
     };
 
     // [날짜, 카테고리, 제목, [멤버], 방송사/종류메모, 원본URL]
-    // 앞서 정리한 2024~2025년 전체 배열을 이 안에 이어 붙이면 방문자 모두에게 보입니다.
+    // 24/7 log 또는 247shared로 입력된 항목은 자동으로 "vlog"(브이로그)로 통합됩니다.
     const RAW_ENTRIES = [
-      ["2024-01-23", "fancam", "첫 만남은 계획대로 되지 않아 직캠", [], "직캠", "https://youtu.be/OYK9DHYPXDw?feature=shared"],
-      ["2024-01-23", "fancam", "BFF 직캠", [], "직캠", "https://youtu.be/P6yRJpJrl0U?si=pwTtN0I9dbTwu46g"],
-      ["2024-01-23", "fancam", "oh mymy 개인직캠", [], "개인직캠", "https://youtu.be/YwP4UDS5gvU?feature=shared"],
-      ["2024-01-23", "challenge", "첫만남챌린지 (도훈 영재 신유)", ["도훈", "신유"], "챌린지", "https://youtube.com/shorts/ZfJPHebzYN4?si=3rFpsb05PNs6FvoE"],
-      ["2024-01-24", "fancam", "첫만남은 계획대로되지않아 입덕직캠", [], "입덕직캠", "https://youtu.be/228dYnHpZv4?si=Ss-JjHrBOJhGnoTG"],
-      ["2024-01-24", "fancam", "BFF 입덕직캠", [], "입덕직캠", "https://youtu.be/Bup5cVdcjTo?si=cDqIWNDAO3CA_xH_"],
-      ["2024-01-24", "challenge", "첫만남챌린지 (도훈 영재 지훈)", ["도훈", "지훈"], "챌린지", "https://youtube.com/shorts/TviL2YSnfeU?si=7wmGwG9RkocR2bwr"],
-      ["2024-01-24", "instagram", "인스타그램 사진", [], "", "https://www.instagram.com/p/C2eip-shnXn/?igsh=MWd2cTRncXV3MWQ4Yw=="],
-      ["2024-01-25", "fancam", "Oh Mymy : 7s 입덕직캠", [], "입덕직캠", "https://youtu.be/IM0DuDR-lwU?si=DWG3thlLUHpTjIMb"],
-      ["2024-01-26", "challenge", "첫만남챌린지(영재 한진 경민)", ["한진", "경민"], "챌린지", "https://youtube.com/shorts/q50SMSEhu_o?si=0pynFzoyL80CICSg"],
-      ["2024-01-26", "fancam", "뮤직뱅크 첫 만남은 계획대로 되지 않아 직캠", [], "뮤직뱅크 · 직캠", "https://youtu.be/nLVLvB5WVvI?si=6lNnLQI0zdTwnAdH"],
-      ["2024-01-26", "fancam", "뮤직뱅크 Oh Mymy : 7s 직캠", [], "뮤직뱅크 · 직캠", "https://youtu.be/IEh2r3ZpsXo?si=bEaEbU8w6SmCaRcQ"],
-      ["2024-01-26", "fancam", "뮤직뱅크 첫 만남은 계획대로 되지 않아 얼빡직캠", [], "뮤직뱅크 · 얼빡직캠", "https://youtu.be/6fPYS54Mht4?si=8e_Rti7BnAAt3FF8"],
-      ["2024-01-26", "fancam", "뮤직뱅크 Oh Mymy : 7s 얼빡직캠", [], "뮤직뱅크 · 얼빡직캠", "https://youtu.be/oEZ06rI9dW4?si=OiqIYj22QGn4ZC3a"],
-      ["2024-01-27", "fancam", "주간아 첫 만남은 계획대로 되지 않아 직캠", [], "주간아이돌 · 직캠", "https://youtu.be/a2rcBton3co?si=BKmkcvAog-jcJSZ_"],
-      ["2024-01-27", "challenge", "영재 흠뻑챌린지", [], "챌린지", "https://youtube.com/shorts/KfQwW7PKSk8?si=3jz3p7FtzHpl_VbF"],
-      ["2024-01-27", "fancam", "음악중심 Oh Mymy : 7s 직캠", [], "음악중심 · 직캠", "https://youtu.be/4gaZ-WBK6KE?si=SB_GXZ6NdGzDWrsG"],
-      ["2024-01-27", "fancam", "음중 첫만남은 계획대로 되지않아 직캠", [], "음악중심 · 직캠", "https://youtu.be/Ph8aLhfABN8?si=XtQk0_Hy7wuJKNYV"],
-      ["2024-01-28", "fancam", "인기가요 첫 만남은 계획대로 되지 않아 직캠", [], "인기가요 · 직캠", "https://youtu.be/TLnlYhPKtvw?feature=shared"],
-      ["2024-01-28", "challenge", "LOE 챌린지", [], "챌린지", "https://youtube.com/shorts/eLN6lE093_I?si=bIbBCDRBYfWIhB-t"],
-      ["2024-01-29", "fancam", "인기가요 Oh Mymy : 7s 직캠", [], "인기가요 · 직캠", "https://youtu.be/oFw8DwJH0yE?si=iI6iQYtVUVFwWRS9"],
-      ["2024-01-29", "fancam", "데뷔쇼케 첫 만남은 계획대로 되지 않아 직캠", [], "데뷔쇼케이스 · 직캠", "https://youtu.be/HFEBfEACYCA?si=20SzO3oqotqxxEIC"],
-      ["2024-01-29", "fancam", "데뷔쇼케 Oh Mymy : 7s 개인직캠", [], "데뷔쇼케이스 · 개인직캠", "https://youtu.be/FpH5EjrM4LY?si=kH6m5YDTHVRHwV1Z"],
-      ["2024-01-29", "fancam", "데뷔쇼케 BFF 개인직캠", [], "데뷔쇼케이스 · 개인직캠", "https://youtu.be/7PjaJ2YI6xw?si=56hqI3kGAEjDHWIn"],
-      ["2024-01-29", "challenge", "첫만남챌린지 신유 영재", ["신유"], "챌린지", "https://youtube.com/shorts/fKOSYs3rUFk?si=ivrQLJgZEX0GponO"],
+       ["2024-01-23", "fancam", "첫 만남은 계획대로 되지 않아", [], "TWS: Debut Show", "https://youtu.be/OYK9DHYPXDw?feature=shared"],
+      ["2024-01-23", "fancam", "BFF", [], "TWS: Debut Show", "https://youtu.be/P6yRJpJrl0U?si=pwTtN0I9dbTwu46g"],
+      ["2024-01-23", "fancam", "Oh MyMy : 7s", [], "TWS: Debut Show", "https://youtu.be/YwP4UDS5gvU?feature=shared"],
+      ["2024-01-23", "challenge", "첫만남챌린지🫧", ["도훈", "신유"], "챌린지", "https://youtube.com/shorts/ZfJPHebzYN4?si=3rFpsb05PNs6FvoE"],
+      ["2024-01-23", "fancam", "첫 만남은 계획대로 되지 않아", [], "TWS: Debut Show 입덕직캠", "https://youtu.be/228dYnHpZv4?si=Ss-JjHrBOJhGnoTG"],
+      ["2024-01-23", "fancam", "BFF 입덕직캠", [], "TWS: Debut Show 입덕직캠", "https://youtu.be/Bup5cVdcjTo?si=cDqIWNDAO3CA_xH_"],
+      ["2024-01-24", "challenge", "첫만남챌린지🫧", ["도훈", "지훈"], "챌린지", "https://youtube.com/shorts/TviL2YSnfeU?si=7wmGwG9RkocR2bwr"],
+      ["2024-01-24", "instagram", "plot twist👔", [], "", "https://www.instagram.com/p/C2eip-shnXn/?igsh=MWd2cTRncXV3MWQ4Yw=="],
+      ["2024-01-23", "fancam", "Oh Mymy : 7s", [], "TWS: Debut Show 입덕직캠", "https://youtu.be/IM0DuDR-lwU?si=DWG3thlLUHpTjIMb"],
+      ["2024-01-26", "challenge", "첫만남챌린지🫧", ["한진", "경민"], "챌린지", "https://youtube.com/shorts/q50SMSEhu_o?si=0pynFzoyL80CICSg"],
+      ["2024-01-26", "fancam", "첫 만남은 계획대로 되지 않아", [], "뮤직뱅크", "https://youtu.be/nLVLvB5WVvI?si=6lNnLQI0zdTwnAdH"],
+      ["2024-01-26", "fancam", "Oh Mymy : 7s", [], "뮤직뱅크", "https://youtu.be/IEh2r3ZpsXo?si=bEaEbU8w6SmCaRcQ"],
+      ["2024-01-26", "fancam", "첫 만남은 계획대로 되지 않아", [], "뮤직뱅크 얼빡직캠", "https://youtu.be/6fPYS54Mht4?si=8e_Rti7BnAAt3FF8"],
+      ["2024-01-26", "fancam", "Oh Mymy : 7s", [], "뮤직뱅크 얼빡직캠", "https://youtu.be/oEZ06rI9dW4?si=OiqIYj22QGn4ZC3a"],
+      ["2024-01-27", "fancam", "첫 만남은 계획대로 되지 않아", [], "주간아이돌", "https://youtu.be/a2rcBton3co?si=BKmkcvAog-jcJSZ_"],
+      ["2024-01-27", "challenge", "흠뻑챌린지", [], "챌린지", "https://youtube.com/shorts/KfQwW7PKSk8?si=3jz3p7FtzHpl_VbF"],
+      ["2024-01-27", "fancam", "Oh Mymy : 7s", [], "음악중심", "https://youtu.be/4gaZ-WBK6KE?si=SB_GXZ6NdGzDWrsG"],
+      ["2024-01-27", "fancam", "첫만남은 계획대로 되지않아", [], "음악중심", "https://youtu.be/Ph8aLhfABN8?si=XtQk0_Hy7wuJKNYV"],
+      ["2024-01-28", "fancam", "첫 만남은 계획대로 되지 않아", [], "인기가요", "https://youtu.be/TLnlYhPKtvw?feature=shared"],
+      ["2024-01-28", "challenge", "LOE", [], "챌린지", "https://youtube.com/shorts/eLN6lE093_I?si=bIbBCDRBYfWIhB-t"],
+      ["2024-01-29", "fancam", "Oh Mymy : 7s", [], "인기가요 · 직캠", "https://youtu.be/oFw8DwJH0yE?si=iI6iQYtVUVFwWRS9"],
+      ["2024-01-29", "fancam", "첫 만남은 계획대로 되지 않아 직캠", [], "데뷔쇼케이스", "https://youtu.be/HFEBfEACYCA?si=20SzO3oqotqxxEIC"],
+      ["2024-01-29", "fancam", "Oh Mymy : 7s 개인직캠", [], "데뷔쇼케이스", "https://youtu.be/FpH5EjrM4LY?si=kH6m5YDTHVRHwV1Z"],
+      ["2024-01-29", "fancam", "BFF 개인직캠", [], "데뷔쇼케이스", "https://youtu.be/7PjaJ2YI6xw?si=56hqI3kGAEjDHWIn"],
+      ["2024-01-29", "challenge", "첫만남챌린지🫧", ["신유"], "챌린지", "https://youtube.com/shorts/fKOSYs3rUFk?si=ivrQLJgZEX0GponO"],
       ["2024-01-30", "fancam", "인기가요 페이스캠 첫 만남은 계획대로 되지 않아", [], "인기가요 · 페이스캠", "https://youtu.be/MWyTP0mh2_Q?si=eKJ82VZqI6DALTVn"],
       ["2024-01-31", "challenge", "첫만남챌린지 도훈 영재", ["도훈"], "챌린지", "https://youtube.com/shorts/vnNyCtDSkyE?si=IkRgiLNkGU4yNsXT"],
-      ["2024-02-01", "fancam", "엠카 첫 만남은 계획대로 되지 않아", [], "엠카운트다운 · 직캠", "https://youtu.be/AQ1rNpnbvHA?feature=shared"],
-      ["2024-02-01", "instagram", "인스타 영재 🫧🫧", [], "", "https://www.instagram.com/p/C2zn3FgBuvh/?igsh=MWRlZG9hczI3NjFxcQ=="],
-      ["2024-02-02", "wv-post", "위버스 매거진 영재 '늘 같은 모습으로 사랑을 주는 사람이 되고 싶어요'", [], "위버스 매거진", "https://magazine.weverse.io/article/view?lang=ko&num=1008"],
-      ["2024-02-02", "fancam", "위버스 매거진 쇼츠", [], "위버스 매거진 쇼츠", "https://youtube.com/shorts/O1EEmiA-vgk?si=TdgARIZWezJizN30"],
-      ["2024-02-02", "fancam", "뮤직뱅크 첫만남은 계획대로 되지않아 직캠", [], "뮤직뱅크 · 직캠", "https://youtu.be/h5GqCxmI9Iw?feature=shared"],
+      ["2024-02-01", "fancam", "첫 만남은 계획대로 되지 않아", [], "엠카운트다운", "https://youtu.be/AQ1rNpnbvHA?feature=shared"],
+      ["2024-02-01", "instagram", "🫧🫧", [], "", "https://www.instagram.com/p/C2zn3FgBuvh/?igsh=MWRlZG9hczI3NjFxcQ=="],
+      ["2024-02-02", "fancam", "첫만남은 계획대로 되지않아", [], "뮤직뱅크", "https://youtu.be/h5GqCxmI9Iw?feature=shared"],
       ["2024-02-02", "fancam", "🫶💨💗", [], "쇼츠", "https://youtube.com/shorts/wqlJeiGlkYU?si=oFinZpMlJbFVJQtb"],
-      ["2024-02-03", "fancam", "음악중심 첫만남은 계획대로 되지않아", [], "음악중심", "https://youtu.be/cPKKDl9Oxvk?feature=shared"],
+      ["2024-02-03", "fancam", "첫만남은 계획대로 되지않아", [], "음악중심", "https://youtu.be/cPKKDl9Oxvk?feature=shared"],
       ["2024-02-03", "fancam", "으랏차차한 첫 만남🫧", [], "쇼츠", "https://youtube.com/shorts/xepX14AM8Z0?si=1gJT5Wd1yuU6gCgE"],
-      ["2024-02-03", "challenge", "첫만남 챌린지영재 경민", ["경민"], "챌린지", "https://youtube.com/shorts/g6uJIfj2NNo?si=QR7qfm1M7Jo6NKoK"],
-      ["2024-02-04", "fancam", "인기가요 첫 만남은 계획대로 되지 않아 직캠", [], "인기가요 · 직캠", "http://youtu.be/ShrDLNaHf9w"],
-      ["2024-02-04", "instagram", "인스타 ✨✨", [], "", "https://www.instagram.com/p/C26zcVIhsBJ/?igsh=MzRlODBiNWFlZA=="],
-      ["2024-02-06", "challenge", "I WANNA KNOW 챌린지", [], "챌린지", "https://youtube.com/shorts/4pS4zlKFCMY?si=BPfAoCQakFxiZ11y"],
-      ["2024-02-07", "fancam", "쇼챔피언 첫 만남은 계획대로 되지 않아 직캠", [], "쇼챔피언 · 직캠", "https://youtu.be/g3ZfEwjeI-Y?feature=shared"],
-      ["2024-02-08", "instagram", "인스타 도훈아 영재야 졸업 축하해🎓🥳", ["도훈"], "", "https://www.instagram.com/p/C3FY6l3B1DT/?igsh=ZW9xajd4ZXk2YW9v"],
-      ["2024-02-08", "instagram", "인스타 👓👓", [], "", "https://www.instagram.com/p/C3FtEVThmwq/?igsh=MW1mczMwb202Z21zZw=="],
-      ["2024-02-08", "challenge", "첫만남챌린지 🫧 with 한진", ["한진"], "챌린지", "https://youtube.com/shorts/BKaiKXeVVeE?si=M6C79xNXIKc3hReJ"],
-      ["2024-02-16", "fancam", "뮤직뱅크 첫만남 직캠", [], "뮤직뱅크 · 직캠", "https://youtu.be/_z0BePAoUfQ?si=7K4vlHJ5BR3xclaA"],
-      ["2024-02-17", "challenge", "하이틴챌린지 영재지훈", ["지훈"], "챌린지", "https://youtube.com/shorts/iodp5flZJyw?si=tJa2a6W7HDZSBWdK"],
-      ["2024-02-17", "fancam", "음악중심 첫만남 직캠", [], "음악중심 · 직캠", "https://youtu.be/HWlA_EM1mlY?si=KsM89iISlTRx0wDr"],
-      ["2024-02-17", "challenge", "첫만남 챌린지 영재 지훈", ["지훈"], "챌린지", "https://youtube.com/shorts/dBwHybA_mW0?si=5nN9AatzizA-qUEl"],
-      ["2024-02-18", "challenge", "Nightwalker 챌린지 영재 지훈", ["지훈"], "챌린지 · 틱톡", "https://www.tiktok.com/@official_nct/video/7336879239909674248?_t=8jyzCJpTUoC&_r=1"],
-      ["2024-02-18", "challenge", "첫만남챌린지 영재 지훈", ["지훈"], "챌린지", "https://youtube.com/shorts/136me--fMDM?si=LTeiOeO5h8bB5ZSF"],
-      ["2024-02-19", "instagram", "인스타 ✨✨", [], "", "https://www.instagram.com/p/C3h3fUvB_9Q/?igsh=MXd6MXl5d3hkOGV6aw=="],
-      ["2024-02-22", "fancam", "엠카운트다운 BFF 직캠", [], "엠카운트다운 · 직캠", "https://youtu.be/Oj3LgsOR7-8?si=ZiOI3TVNrJbi3xuy"],
-      ["2024-02-22", "challenge", "첫만남 챌린지 신유 영재 경민", ["신유", "경민"], "챌린지", "https://youtube.com/shorts/Cw2Jk4g6NYE?si=Hg7Fd7tBoTmOgbPr"],
-      ["2024-02-22", "challenge", "BFF챌린지 한진 영재 지훈", ["한진", "지훈"], "챌린지", "https://youtube.com/shorts/8kdhaKg212A?feature"],
-      ["2024-02-22", "fancam", "[UNFILTERED CAM] BFF #영재", [], "UNFILTERED CAM", "https://youtu.be/zItAYT4n8SY"],
-      ["2024-02-23", "fancam", "BFF 직캠 영재", [], "직캠", "https://youtu.be/LvzNkd7CHTY"],
-      ["2024-02-23", "fancam", "뮤직뱅크 얼빡직캠 'BFF' #영재", [], "뮤직뱅크 · 얼빡직캠", "https://youtu.be/wh0O18ob60g"],
-      ["2024-02-24", "challenge", "EASY 챌린지 영재 지훈", ["지훈"], "챌린지", "https://youtube.com/shorts/GyCR5N_BS74?feature=shared"],
-      ["2024-02-24", "fancam", "음악중심 bff 직캠 영재", [], "음악중심 · 직캠", "https://youtu.be/T3ia5Kn_NCs?feature=shared"],
-      ["2024-02-24", "challenge", "첫만남챌린지 🫧 도훈 영재", ["도훈"], "챌린지", "https://youtube.com/shorts/pkJ2aFXl50I?si=cUJmtcldINKJpSP7"],
-      ["2024-02-24", "challenge", "BFF_Challenge 영재 지훈", ["지훈"], "챌린지", "https://youtube.com/shorts/pXzhzUnzyEk?si=XuchQ5xvVy8d91KJ"],
-      ["2024-02-24", "fancam", "[예능연구소 4K #최애직캠] 'TWS – BFF' #영재", [], "최애직캠", "https://youtu.be/WHsnQ8loJi0"],
-      ["2024-02-25", "instagram", "영재 인스타 투어스와 함께 보내는 하루 어떠신가요?☺️💙💙", [], "", "https://www.instagram.com/p/C3w7FOJBECL"],
-      ["2024-02-25", "instagram", "영재 BFF🐶", [], "", "https://www.instagram.com/p/C3zhCpNhtgN"],
-      ["2024-02-25", "fancam", "꿈빛파티시엘 신유 도훈 영재 🧑‍🍳✨", ["신유", "도훈"], "쇼츠", "https://youtube.com/shorts/nlobqOGZ3_0"],
-      ["2024-02-27", "instagram", "인스타 영재 🐶🐥", [], "", "https://www.instagram.com/p/C32P5kyhI8-"],
-      ["2024-02-28", "instagram", "신세계 면세점 영재 도훈", ["도훈"], "릴스", "https://www.instagram.com/reel/C33zdYZB3T8/?igsh=NnJua2NyemQzb3M4"],
-      ["2024-02-29", "instagram", "영재 인스타 나랑 같이 걸을래?", [], "", "https://www.instagram.com/p/C37McpwBaLe"],
-      ["2024-02-29", "instagram", "영재 인스타 Sugar Rush Ride", [], "릴스", "https://www.instagram.com/reel/C37RreIBdBM/?igsh=MWIzMjR5M2ZocXJ2YQ=="],
-      ["2024-03-01", "fancam", "To.X 영재 도훈", ["도훈"], "쇼츠", "https://youtube.com/shorts/YAhdLW4StfI"],
+      ["2024-02-03", "challenge", "첫만남챌린지🫧", ["경민"], "챌린지", "https://youtube.com/shorts/g6uJIfj2NNo?si=QR7qfm1M7Jo6NKoK"],
+      ["2024-02-04", "fancam", "첫 만남은 계획대로 되지 않아", [], "인기가요", "http://youtu.be/ShrDLNaHf9w"],
+      ["2024-02-04", "instagram", "✨✨", [], "", "https://www.instagram.com/p/C26zcVIhsBJ/?igsh=MzRlODBiNWFlZA=="],
+      ["2024-02-06", "challenge", "I WANNA KNOW", [], "챌린지", "https://youtube.com/shorts/4pS4zlKFCMY?si=BPfAoCQakFxiZ11y"],
+      ["2024-02-07", "fancam", "첫 만남은 계획대로 되지 않아", [], "쇼챔피언", "https://youtu.be/g3ZfEwjeI-Y?feature=shared"],
+      ["2024-02-08", "instagram", "도훈아 영재야 졸업 축하해🎓🥳", ["도훈"], "", "https://www.instagram.com/p/C3FY6l3B1DT/?igsh=ZW9xajd4ZXk2YW9v"],
+      ["2024-02-08", "instagram", " 👓👓", [], "", "https://www.instagram.com/p/C3FtEVThmwq/?igsh=MW1mczMwb202Z21zZw=="],
+      ["2024-02-08", "challenge", "첫만남챌린지🫧", ["한진"], "챌린지", "https://youtube.com/shorts/BKaiKXeVVeE?si=M6C79xNXIKc3hReJ"],
+      ["2024-02-16", "fancam", "첫 만남은 계획대로 되지 않아", [], "뮤직뱅크", "https://youtu.be/_z0BePAoUfQ?si=7K4vlHJ5BR3xclaA"],
+      ["2024-02-17", "challenge", "하이틴챌린지", ["지훈"], "챌린지", "https://youtube.com/shorts/iodp5flZJyw?si=tJa2a6W7HDZSBWdK"],
+      ["2024-02-17", "fancam", "첫 만남은 계획대로 되지 않아", [], "음악중심", "https://youtu.be/HWlA_EM1mlY?si=KsM89iISlTRx0wDr"],
+      ["2024-02-17", "challenge", "첫만남챌린지🫧", ["지훈"], "챌린지", "https://youtube.com/shorts/dBwHybA_mW0?si=5nN9AatzizA-qUEl"],
+      ["2024-02-18", "challenge", "Nightwalker", ["지훈"], "챌린지", "https://www.tiktok.com/@official_nct/video/7336879239909674248?_t=8jyzCJpTUoC&_r=1"],
+      ["2024-02-18", "challenge", "첫만남챌린지🫧", ["지훈"], "챌린지", "https://youtube.com/shorts/136me--fMDM?si=LTeiOeO5h8bB5ZSF"],
+      ["2024-02-19", "instagram", "✨✨", [], "", "https://www.instagram.com/p/C3h3fUvB_9Q/?igsh=MXd6MXl5d3hkOGV6aw=="],
+      ["2024-02-22", "fancam", "BFF", [], "엠카운트다운", "https://youtu.be/Oj3LgsOR7-8?si=ZiOI3TVNrJbi3xuy"],
+      ["2024-02-22", "challenge", "첫만남챌린지🫧", ["신유", "경민"], "챌린지", "https://youtube.com/shorts/Cw2Jk4g6NYE?si=Hg7Fd7tBoTmOgbPr"],
+      ["2024-02-22", "challenge", "BFF_Challenge✌️", ["한진", "지훈"], "챌린지", "https://youtube.com/shorts/8kdhaKg212A?feature"],
+      ["2024-02-22", "fancam", "BFF", [], "UNFILTERED CAM", "https://youtu.be/zItAYT4n8SY"],
+      ["2024-02-23", "fancam", "BFF", [], "뮤직뱅크", "https://youtu.be/LvzNkd7CHTY"],
+      ["2024-02-23", "fancam", "BFF", [], "뮤직뱅크 얼빡직캠", "https://youtu.be/wh0O18ob60g"],
+      ["2024-02-24", "challenge", "EASY 챌린지", ["지훈"], "챌린지", "https://youtube.com/shorts/GyCR5N_BS74?feature=shared"],
+      ["2024-02-24", "fancam", "BFF", [], "음악중심", "https://youtu.be/T3ia5Kn_NCs?feature=shared"],
+      ["2024-02-24", "challenge", "첫만남챌린지🫧", ["도훈"], "챌린지", "https://youtube.com/shorts/pkJ2aFXl50I?si=cUJmtcldINKJpSP7"],
+      ["2024-02-24", "challenge", "BFF_Challenge ✌️", ["지훈"], "챌린지", "https://youtube.com/shorts/pXzhzUnzyEk?si=XuchQ5xvVy8d91KJ"],
+      ["2024-02-24", "fancam", "BFF", [], "최애직캠", "https://youtu.be/WHsnQ8loJi0"],
+      ["2024-02-25", "instagram", "투어스와 함께 보내는 하루 어떠신가요?☺️💙💙", [], "", "https://www.instagram.com/p/C3w7FOJBECL"],
+      ["2024-02-25", "instagram", "BFF🐶", [], "", "https://www.instagram.com/p/C3zhCpNhtgN"],
+      ["2024-02-25", "fancam", "꿈빛파티시엘🧑‍🍳✨", ["신유", "도훈"], "쇼츠", "https://youtube.com/shorts/nlobqOGZ3_0"],
+      ["2024-02-27", "instagram", "🐶🐥", [], "", "https://www.instagram.com/p/C32P5kyhI8-"],
+      ["2024-02-29", "instagram", "나랑 같이 걸을래?", [], "", "https://www.instagram.com/p/C37McpwBaLe"],
+      ["2024-02-29", "challenge", "Sugar Rush Ride❤️‍🔥", [], "릴스", "https://youtube.com/shorts/xF_yMqMyK2Y?si=2oDFz51QcoZq9XL3"],
+      ["2024-03-01", "challenge", "To.X", ["도훈"], "쇼츠", "https://youtube.com/shorts/YAhdLW4StfI"],
       ["2024-03-01", "challenge", "BFF_Challenge ✌️ with #YOUNGJAE #영재 #KYUNGMIN #경민", ["경민"], "챌린지", "https://youtube.com/shorts/G43SdEhyDTw?si=SrHABnkkWZ-jXzx3"],
       ["2024-03-04", "fancam", "영재 한진 😚🤗🫶💗", ["한진"], "쇼츠", "https://youtube.com/shorts/JyOTLabKrjs"],
       ["2024-03-05", "challenge", "첫만남챌린지 🫧 with 신유 경민 영재", ["신유", "경민"], "챌린지", "https://youtube.com/shorts/oiMGPgg0zOk"],
@@ -487,33 +490,83 @@
       ["2025-05-05", "instagram", "데이즈드코리아 디지털커버 영재", [], "릴스", "https://www.instagram.com/reel/DJQLEUQy8gm"],
       ["2025-05-05", "challenge", "#마음따라뛰는건멋지지않아 ❔ 영재한진", ["한진"], "챌린지", "https://youtube.com/shorts/m6-drFy2YGQ"],
       ["2025-05-05", "instagram", "인스타 영재도훈 🎤🦖", ["도훈"], "", "https://www.instagram.com/p/DJQdxIbBsYF"]
+    
     ];
+
+    function normalizeCategory(cat) {
+      const c = String(cat || "").trim().toLowerCase();
+      if (c === "24/7 log" || c === "247shared" || c === "log-247" || c === "shared-247") {
+        return "vlog";
+      }
+      return CATEGORY_LABELS[c] ? c : "fancam";
+    }
+
+    function cleanFancamTitle(rawTitle) {
+      let t = String(rawTitle || "").trim();
+      t = t.replace(/\[[^\]]*(직캠|최애직캠|얼빡직캠|페이스캠|원픽직캠|왕크왕캠|UNFILTERED CAM|예능연구소)[^\]]*\]/gi, " ");
+      t = t.replace(/\([^\)]*(직캠|최애직캠|얼빡직캠|페이스캠|원곡|태그)[^\)]*\)/gi, " ");
+      t = t.replace(/\b(뮤직뱅크|음악중심|음중|인기가요|엠카운트다운|엠카|쇼챔피언|쇼챔|주간아이돌|주간아|가요대제전|SBS가요대전|뮤직뱅크 글로벌 페스티벌|뮤직뱅크글로벌페스티벌|데뷔쇼케|데뷔쇼케이스|퍼포먼스37|K-WAVE|FPstudio|TWS:ECRET)\b/gi, " ");
+      t = t.replace(/#\s*(최애직캠|직캠|왕크왕캠|영재|도훈|신유|지훈|한진|경민|TWS|투어스)/gi, " ");
+      t = t.replace(/(최애직캠|얼빡직캠|입덕직캠|개인직캠|페이스캠|원픽직캠|왕크왕캠|직캠)/gi, " ");
+      t = t.replace(/\bTWS\s*[–-]\s*/gi, "");
+      t = t.replace(/\s*#?\s*영재\s*▶?\s*$/g, "");
+      t = t.replace(/\s{2,}/g, " ").trim();
+      return t || rawTitle;
+    }
+
+    function cleanInstagramTitle(rawTitle) {
+      let t = String(rawTitle || "").trim();
+      t = t.replace(/^(도훈\s*)?(신유\s*)?(지훈\s*)?(한진\s*)?(경민\s*)?(영재\s*)?인스타(그램)?\s*(영재\s*)?(사진\s*)?(릴스\s*)?/i, "");
+      t = t.replace(/\s*인스타(그램)?\s*(릴스)?\s*(\(\d+\))?$/i, "");
+      t = t.replace(/^인스타\s+/i, "");
+      t = t.replace(/\s{2,}/g, " ").trim();
+      return t || "게시물";
+    }
 
     const DEFAULT_ARCHIVE_DATA = RAW_ENTRIES.map((item, idx) => ({
       id: "yj_" + (idx + 1),
       date: item[0],
-      category: item[1],
+      category: normalizeCategory(item[1]),
       title: item[2],
       members: item[3] || [],
       memo: item[4] || "",
       url: item[5]
     }));
 
+    const params = new URLSearchParams(window.location.search);
+    let isAdmin = params.get("admin") === "1";
+    let logoClicks = 0;
+
     let state = {
       category: "all",
-      year: "all",
       search: "",
       sortDesc: true,
       items: []
     };
+
+    function syncAdminUI() {
+      const bar = document.getElementById("adminToolbar");
+      if (isAdmin) {
+        bar.classList.remove("hidden");
+        bar.classList.add("flex");
+      } else {
+        bar.classList.add("hidden");
+        bar.classList.remove("flex");
+      }
+    }
 
     function loadItems() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) {
-            return parsed.filter(item => item.date <= MAX_DATE);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed
+              .filter(item => item.date <= MAX_DATE)
+              .map(item => ({
+                ...item,
+                category: normalizeCategory(item.category)
+              }));
           }
         }
       } catch (e) {
@@ -553,7 +606,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // YouTube 고화질 썸네일(maxresdefault -> sddefault -> hqdefault) 자동 폴백
     function handleThumbFallback(imgEl, ytId) {
       const step = Number(imgEl.dataset.step || "0");
       if (step === 0) {
@@ -598,18 +650,19 @@
 
     function renderFancamCard(item) {
       const ytId = extractYoutubeId(item.url);
+      const songTitle = cleanFancamTitle(item.title);
       const tagText = getFancamTag(item);
       const dotDate = formatDotDate(item.date);
 
       const mediaHtml = ytId
-        ? `${getYoutubeThumbImg(ytId, item.title, false)}
+        ? `${getYoutubeThumbImg(ytId, songTitle, false)}
            <div class="hidden w-full h-full flex-col justify-between p-5 bg-gradient-to-br from-sky-600 to-blue-700 text-white">
              <span class="text-[11px] font-bold uppercase opacity-90">FANCAM · ${escapeHtml(dotDate)}</span>
-             <span class="text-sm font-bold line-clamp-2">${escapeHtml(item.title)}</span>
+             <span class="text-sm font-bold line-clamp-2">${escapeHtml(songTitle)}</span>
            </div>`
         : `<div class="w-full h-full flex flex-col justify-between p-5 bg-gradient-to-br from-sky-600 to-blue-700 text-white">
              <span class="text-[11px] font-bold uppercase opacity-90">FANCAM · ${escapeHtml(dotDate)}</span>
-             <span class="text-sm font-bold line-clamp-2">${escapeHtml(item.title)}</span>
+             <span class="text-sm font-bold line-clamp-2">${escapeHtml(songTitle)}</span>
            </div>`;
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-sky-300 hover:shadow-md transition flex flex-col">
@@ -620,7 +673,7 @@
           <div class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</div>
           <div class="flex items-center flex-wrap gap-2">
             <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-bold text-gray-900 group-hover:text-sky-700 leading-snug">
-              ${escapeHtml(item.title)}
+              ${escapeHtml(songTitle)}
             </a>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-sky-300 text-sky-600 bg-sky-50/60">
               ${escapeHtml(tagText)}
@@ -632,7 +685,7 @@
 
     function renderInstagramCard(item) {
       const dotDate = formatDotDate(item.date);
-      const cleanTitle = item.title.replace(/^인스타(그램)?\s*(영재|사진)?\s*/i, "").trim() || item.title;
+      const cleanTitle = cleanInstagramTitle(item.title);
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-rose-300 hover:shadow-md transition flex flex-col">
         <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-[4/3] w-full overflow-hidden insta-poster p-4 flex flex-col justify-between text-white">
@@ -678,10 +731,7 @@
         </a>
         <div class="px-4 py-3.5 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-violet-200 bg-violet-50 text-violet-600">챌린지</span>
-              <span class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
-            </div>
+            <span class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
             ${memberBadgesHtml}
           </div>
           <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-bold text-gray-900 group-hover:text-violet-700 line-clamp-2 leading-snug">
@@ -694,8 +744,9 @@
     function renderDefaultCard(item) {
       const ytId = extractYoutubeId(item.url);
       const dotDate = formatDotDate(item.date);
-      const catLabel = CATEGORY_LABELS[item.category] || item.category;
-      const posterClass = item.category === "twitter" ? "twitter-poster" : "wv-poster";
+      const cat = normalizeCategory(item.category);
+      const catLabel = CATEGORY_LABELS[cat] || cat;
+      const posterClass = cat === "twitter" ? "twitter-poster" : "wv-poster";
 
       const mediaHtml = ytId
         ? `${getYoutubeThumbImg(ytId, item.title, false)}
@@ -731,7 +782,7 @@
       chipsEl.innerHTML = CATEGORY_ORDER.map(cat => {
         const count = cat === "all"
           ? state.items.length
-          : state.items.filter(i => i.category === cat).length;
+          : state.items.filter(i => normalizeCategory(i.category) === cat).length;
         const active = state.category === cat;
         return `<button
           type="button"
@@ -755,39 +806,29 @@
           render();
         });
       });
+    }
 
-      const years = ["all", ...Array.from(new Set(state.items.map(i => i.date.slice(0, 4)))).sort().reverse()];
-      const yearEl = document.getElementById("yearChips");
-      yearEl.innerHTML = years.map(yr => {
-        const active = state.year === yr;
-        return `<button
-          type="button"
-          data-yr="${yr}"
-          class="yr-chip px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
-            active
-              ? "bg-green-50 text-green-700 border-green-500"
-              : "bg-white text-gray-500 border-gray-200 hover:text-gray-800"
-          }"
-        >${yr === "all" ? "전체연도" : yr}</button>`;
-      }).join("");
-
-      yearEl.querySelectorAll(".yr-chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.year = btn.dataset.yr;
-          render();
-        });
-      });
+    function updateSortButtons() {
+      const descBtn = document.getElementById("sortDescBtn");
+      const ascBtn = document.getElementById("sortAscBtn");
+      if (state.sortDesc) {
+        descBtn.className = "px-3 py-1 rounded-full text-xs font-bold transition bg-white text-gray-900 shadow-sm";
+        ascBtn.className = "px-3 py-1 rounded-full text-xs font-bold transition text-gray-500 hover:text-gray-800";
+      } else {
+        ascBtn.className = "px-3 py-1 rounded-full text-xs font-bold transition bg-white text-gray-900 shadow-sm";
+        descBtn.className = "px-3 py-1 rounded-full text-xs font-bold transition text-gray-500 hover:text-gray-800";
+      }
     }
 
     function getFilteredItems() {
       const q = state.search.trim().toLowerCase();
       return state.items
         .filter(item => {
-          if (state.category !== "all" && item.category !== state.category) return false;
-          if (state.year !== "all" && !item.date.startsWith(state.year)) return false;
+          const cat = normalizeCategory(item.category);
+          if (state.category !== "all" && cat !== state.category) return false;
           if (q) {
             const dotDate = formatDotDate(item.date);
-            const hay = `${item.date} ${dotDate} ${item.title} ${(item.members || []).join(" ")} ${item.memo || ""}`.toLowerCase();
+            const hay = `${item.date} ${dotDate} ${item.title} ${cleanFancamTitle(item.title)} ${cleanInstagramTitle(item.title)} ${(item.members || []).join(" ")} ${item.memo || ""}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -808,15 +849,17 @@
 
       empty.classList.add("hidden");
       grid.innerHTML = filtered.map(item => {
-        if (item.category === "fancam") return renderFancamCard(item);
-        if (item.category === "instagram") return renderInstagramCard(item);
-        if (item.category === "challenge") return renderChallengeCard(item);
+        const cat = normalizeCategory(item.category);
+        if (cat === "fancam") return renderFancamCard(item);
+        if (cat === "instagram") return renderInstagramCard(item);
+        if (cat === "challenge") return renderChallengeCard(item);
         return renderDefaultCard(item);
       }).join("");
     }
 
     function render() {
-      document.getElementById("sortLabel").textContent = state.sortDesc ? "최신순" : "오래된순";
+      syncAdminUI();
+      updateSortButtons();
       renderChips();
       renderGrid();
     }
@@ -847,7 +890,7 @@
       const entry = {
         id: "yj_" + Date.now(),
         date: document.getElementById("itemDate").value,
-        category: document.getElementById("itemCategory").value,
+        category: normalizeCategory(document.getElementById("itemCategory").value),
         title: document.getElementById("itemTitle").value.trim(),
         url: document.getElementById("itemUrl").value.trim(),
         members,
@@ -860,17 +903,28 @@
       render();
     });
 
-    document.getElementById("brandResetBtn").addEventListener("click", e => {
-      e.preventDefault();
+    document.getElementById("brandResetBtn").addEventListener("click", () => {
+      logoClicks += 1;
+      if (logoClicks >= 5) {
+        isAdmin = !isAdmin;
+        logoClicks = 0;
+        syncAdminUI();
+      }
       state.category = "all";
-      state.year = "all";
       state.search = "";
       document.getElementById("searchInput").value = "";
       render();
     });
 
-    document.getElementById("sortToggleBtn").addEventListener("click", () => {
-      state.sortDesc = !state.sortDesc;
+    document.getElementById("sortDescBtn").addEventListener("click", () => {
+      state.sortDesc = true;
+      updateSortButtons();
+      renderGrid();
+    });
+
+    document.getElementById("sortAscBtn").addEventListener("click", () => {
+      state.sortDesc = false;
+      updateSortButtons();
       renderGrid();
     });
 
@@ -899,7 +953,9 @@
         try {
           const data = JSON.parse(reader.result);
           if (Array.isArray(data)) {
-            state.items = data.filter(i => i.date <= MAX_DATE);
+            state.items = data
+              .filter(i => i.date <= MAX_DATE)
+              .map(i => ({ ...i, category: normalizeCategory(i.category) }));
             saveItems();
             render();
           }
@@ -915,3 +971,4 @@
   </script>
 </body>
 </html>
+     
