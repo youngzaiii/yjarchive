@@ -4,12 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YOUNGJAE ARCHIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --brand-green: #16a34a;
+      --brand-green-dark: #15803d;
+      --brand-green-soft: #dcfce7;
+      --surface-bg: #ffffff;
+      --card-border: #e5e7eb;
+    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background-color: var(--surface-bg);
+      color: #111827;
+      letter-spacing: -0.015em;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     .line-clamp-2 {
       display: -webkit-box;
@@ -19,155 +37,169 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 class="text-xl font-bold tracking-tight text-slate-900">♡ YOUNGJAE ARCHIVE ♡</h1>
-          <p id="statsText" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="제목, 날짜, 멤버 검색..."
-            class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"
-          />
-          <button
-            id="openAddBtn"
-            type="button"
-            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition"
-          >
-            + 항목 추가
-          </button>
-          <button
-            id="exportBtn"
-            type="button"
-            class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition"
-          >
-            JSON 내보내기
-          </button>
-          <label
-            class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition cursor-pointer"
-          >
-            JSON 가져오기
-            <input id="importInput" type="file" accept="application/json" class="hidden" />
-          </label>
-          <button
-            id="resetBtn"
-            type="button"
-            class="px-3 py-1.5 text-sm font-medium rounded-lg border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 transition"
-          >
-            초기화
-          </button>
-        </div>
-      </div>
+<body class="min-h-screen bg-white text-gray-900">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#" id="brandResetBtn" class="flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight text-green-600">
+        <span class="w-2.5 h-2.5 rounded-full bg-green-600 inline-block"></span>
+        <span>YOUNGJAE ARCHIVE</span>
+      </a>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div id="categoryTabs" class="flex flex-wrap gap-1.5"></div>
-        <div id="yearFilters" class="flex flex-wrap gap-1.5"></div>
+      <div class="flex items-center gap-2">
+        <button
+          id="sortToggleBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold transition"
+        >
+          <span id="sortLabel">최신순</span>
+        </button>
+        <button
+          id="openAddBtn"
+          type="button"
+          class="px-3 py-2 rounded-full border border-gray-200 hover:border-green-500 hover:text-green-600 text-gray-600 text-xs font-semibold transition"
+        >
+          + 추가
+        </button>
+        <button
+          id="exportBtn"
+          type="button"
+          class="hidden sm:inline-flex px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition"
+        >
+          JSON 내보내기
+        </button>
+        <label
+          class="hidden sm:inline-flex px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition cursor-pointer"
+        >
+          JSON 가져오기
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
+        </label>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6">
-    <div id="archiveGrid" class="grid gap-4"></div>
-    <div id="emptyState" class="hidden text-center py-16 text-slate-500 text-sm">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div class="relative">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="날짜(예: 2026.05), 제목, 내용, 멤버 키워드 검색..."
+        class="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-2xl text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/15 transition"
+      />
+    </div>
+
+    <div class="flex items-center justify-between gap-3">
+      <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+      <div id="yearChips" class="hidden md:flex items-center gap-1.5 shrink-0"></div>
+    </div>
+
+    <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    <div id="emptyState" class="hidden text-center py-20 text-gray-400 text-sm">
       조건에 맞는 아카이브 항목이 없습니다.
     </div>
   </main>
 
-  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-gray-100 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 id="modalTitle" class="text-lg font-bold">항목 추가</h2>
-        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+        <h2 id="modalTitle" class="text-base font-bold text-gray-900">항목 추가</h2>
+        <button id="closeModalBtn" type="button" class="text-gray-400 hover:text-gray-700 text-xl leading-none">&times;</button>
       </div>
       <form id="itemForm" class="space-y-3">
         <input type="hidden" id="editId" />
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">날짜 (YYYY-MM-DD)</label>
-            <input id="itemDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <label class="block text-xs font-medium text-gray-600 mb-1">날짜 (YYYY-MM-DD)</label>
+            <input id="itemDate" type="date" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">카테고리</label>
-            <select id="itemCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
-              <option value="fancam">Fancam</option>
-              <option value="challenge">Challenge</option>
-              <option value="cover">Cover</option>
-              <option value="instagram">Instagram</option>
-              <option value="twitter">Twitter</option>
-              <option value="wv-live">Weverse Live</option>
+            <label class="block text-xs font-medium text-gray-600 mb-1">카테고리</label>
+            <select id="itemCategory" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl">
+              <option value="wv-post">위버스 포스트</option>
+              <option value="wv-comment">위버스 댓글</option>
+              <option value="wv-live">위버스 라이브</option>
+              <option value="instagram">인스타 사진</option>
+              <option value="twitter">트위터 포스트</option>
+              <option value="fancam">직캠</option>
+              <option value="cover">커버</option>
+              <option value="challenge">챌린지</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">제목</label>
-          <input id="itemTitle" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          <label class="block text-xs font-medium text-gray-600 mb-1">제목</label>
+          <input id="itemTitle" type="text" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">원본 URL</label>
-          <input id="itemUrl" type="url" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          <label class="block text-xs font-medium text-gray-600 mb-1">원본 URL</label>
+          <input id="itemUrl" type="url" required class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">배지 (선택)</label>
-            <input id="itemBadge" type="text" placeholder="예: 직캠, 챌린지, 커버" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <label class="block text-xs font-medium text-gray-600 mb-1">멤버 (쉼표 구분)</label>
+            <input id="itemMembers" type="text" placeholder="예: 도훈, 지훈" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">멤버 (쉼표 구분)</label>
-            <input id="itemMembers" type="text" placeholder="예: 도훈, 지훈" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            <label class="block text-xs font-medium text-gray-600 mb-1">메모 (선택)</label>
+            <input id="itemMemo" type="text" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">메모 (선택)</label>
-          <textarea id="itemMemo" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
-        </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button id="cancelModalBtn" type="button" class="px-4 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50">취소</button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-sky-500 text-white hover:bg-sky-600">저장</button>
+          <button id="cancelModalBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50">취소</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-green-600 text-white hover:bg-green-700">저장</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "youngjae_unified_archive_v42";
+    const STORAGE_KEY = "youngjae_green_archive_v1";
     const MAX_DATE = "2026-09-12";
 
-    const CATEGORY_LABELS = {
-      all: "All",
-      fancam: "Fancam",
-      challenge: "Challenge",
-      cover: "Cover",
-      instagram: "Instagram",
-      twitter: "Twitter",
-      "wv-live": "Weverse Live"
-    };
-
-    // 형식: [날짜, 카테고리, 제목, 배지, [멤버배열], 메모, 원본URL]
-    // 예: ["2025-08-24", "cover", "사랑은 여섯줄", "커버", [], "", "https://youtube.com/shorts/fqMuMURxpb0?si"]
-    const RAW_ENTRIES = [
-      ["2025-08-24", "cover", "사랑은 여섯줄", "커버", [], "", "https://youtube.com/shorts/fqMuMURxpb0?si"]
+    const CATEGORY_ORDER = [
+      "all",
+      "wv-post",
+      "wv-comment",
+      "wv-live",
+      "instagram",
+      "twitter",
+      "fancam",
+      "cover",
+      "challenge"
     ];
 
-    const DEFAULT_ARCHIVE_DATA = RAW_ENTRIES.map((item, index) => ({
-      id: "item_" + (index + 1),
+    const CATEGORY_LABELS = {
+      all: "전체",
+      "wv-post": "위버스 포스트",
+      "wv-comment": "위버스 댓글",
+      "wv-live": "위버스 라이브",
+      instagram: "인스타 사진",
+      twitter: "트위터 포스트",
+      fancam: "직캠",
+      cover: "커버",
+      challenge: "챌린지"
+    };
+
+    // [날짜, 카테고리, 제목, [멤버], 메모, 원본URL]
+    const RAW_ENTRIES = [
+      ["2025-08-24", "cover", "사랑은 여섯줄", [], "", "https://youtube.com/shorts/fqMuMURxpb0?si"]
+    ];
+
+    const DEFAULT_ARCHIVE_DATA = RAW_ENTRIES.map((item, idx) => ({
+      id: "yj_" + (idx + 1),
       date: item[0],
       category: item[1],
       title: item[2],
-      badge: item[3],
-      members: item[4] || [],
-      memo: item[5] || "",
-      url: item[6]
+      members: item[3] || [],
+      memo: item[4] || "",
+      url: item[5]
     }));
 
     let state = {
       category: "all",
       year: "all",
       search: "",
+      sortDesc: true,
       items: []
     };
 
@@ -183,11 +215,15 @@
       } catch (e) {
         console.error(e);
       }
-      return DEFAULT_ARCHIVE_DATA.map(item => ({ ...item, members: [...item.members] }));
+      return DEFAULT_ARCHIVE_DATA.map(i => ({ ...i, members: [...i.members] }));
     }
 
     function saveItems() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    function formatDotDate(isoDate) {
+      return String(isoDate || "").replaceAll("-", ".");
     }
 
     function extractYoutubeId(url) {
@@ -199,30 +235,10 @@
         /youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/
       ];
       for (const re of patterns) {
-        const match = url.match(re);
-        if (match && match[1]) return match[1];
+        const m = url.match(re);
+        if (m && m[1]) return m[1];
       }
       return "";
-    }
-
-    function getThumbnailHtml(item) {
-      const ytId = extractYoutubeId(item.url);
-      if (ytId) {
-        const thumbUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-        return `<img src="${thumbUrl}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full items-center justify-center bg-slate-100 text-slate-600 text-xs font-semibold px-3 text-center">${escapeHtml(CATEGORY_LABELS[item.category] || item.category)}</div>`;
-      }
-      const labelMap = {
-        instagram: "Instagram",
-        twitter: "Twitter / X",
-        "wv-live": "Weverse Live",
-        cover: "Cover",
-        fancam: "Fancam",
-        challenge: "Challenge"
-      };
-      return `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-sky-50 text-slate-700 px-3 text-center">
-        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">${escapeHtml(labelMap[item.category] || item.category)}</span>
-        <span class="text-xs text-slate-500 mt-1">${escapeHtml(item.badge || "")}</span>
-      </div>`;
     }
 
     function escapeHtml(str) {
@@ -233,33 +249,74 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderFilters() {
-      const tabsEl = document.getElementById("categoryTabs");
-      tabsEl.innerHTML = Object.entries(CATEGORY_LABELS).map(([key, label]) => {
-        const active = state.category === key;
-        return `<button type="button" data-cat="${key}" class="cat-btn px-3 py-1.5 text-xs font-semibold rounded-full transition ${
-          active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-        }">${label}</button>`;
+    function getPosterHtml(item) {
+      const ytId = extractYoutubeId(item.url);
+      if (ytId) {
+        const thumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+        return `<img src="${thumb}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="hidden w-full h-full flex-col justify-between p-5 bg-gradient-to-br from-green-600 to-green-700 text-white">
+          <div class="text-[11px] font-bold tracking-wider uppercase opacity-90">${escapeHtml(CATEGORY_LABELS[item.category] || item.category)} · ${escapeHtml(formatDotDate(item.date))}</div>
+          <div class="w-11 h-11 rounded-full bg-white/25 mx-auto flex items-center justify-center text-base">&#9654;</div>
+          <div class="text-sm font-bold truncate">${escapeHtml(item.title)}</div>
+        </div>`;
+      }
+
+      return `<div class="w-full h-full flex flex-col justify-between p-5 bg-gradient-to-br from-green-600 via-green-600 to-emerald-700 text-white relative overflow-hidden">
+        <div class="flex items-center justify-between text-[11px] font-bold tracking-wide uppercase text-green-100">
+          <span>${escapeHtml(CATEGORY_LABELS[item.category] || item.category)}</span>
+          <span>${escapeHtml(formatDotDate(item.date))}</span>
+        </div>
+        <div class="w-11 h-11 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-sm">&#9654;</div>
+        <div class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</div>
+      </div>`;
+    }
+
+    function renderChips() {
+      const chipsEl = document.getElementById("categoryChips");
+      chipsEl.innerHTML = CATEGORY_ORDER.map(cat => {
+        const count = cat === "all"
+          ? state.items.length
+          : state.items.filter(i => i.category === cat).length;
+        const active = state.category === cat;
+        return `<button
+          type="button"
+          data-cat="${cat}"
+          class="cat-chip shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${
+            active
+              ? "bg-green-600 text-white border-green-600 shadow-sm"
+              : "bg-white text-gray-700 border-gray-200 hover:border-green-300"
+          }"
+        >
+          <span>${CATEGORY_LABELS[cat]}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
+            active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
+          }">${count}</span>
+        </button>`;
       }).join("");
 
-      const years = ["all", ...Array.from(new Set(state.items.map(i => i.date.slice(0, 4)))).sort().reverse()];
-      const yearsEl = document.getElementById("yearFilters");
-      yearsEl.innerHTML = years.map(yr => {
-        const active = state.year === yr;
-        const text = yr === "all" ? "전체 연도" : `${yr}년`;
-        return `<button type="button" data-yr="${yr}" class="yr-btn px-2.5 py-1 text-xs font-medium rounded-lg border transition ${
-          active ? "bg-sky-500 text-white border-sky-500" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-        }">${text}</button>`;
-      }).join("");
-
-      tabsEl.querySelectorAll(".cat-btn").forEach(btn => {
+      chipsEl.querySelectorAll(".cat-chip").forEach(btn => {
         btn.addEventListener("click", () => {
           state.category = btn.dataset.cat;
           render();
         });
       });
 
-      yearsEl.querySelectorAll(".yr-btn").forEach(btn => {
+      const years = ["all", ...Array.from(new Set(state.items.map(i => i.date.slice(0, 4)))).sort().reverse()];
+      const yearEl = document.getElementById("yearChips");
+      yearEl.innerHTML = years.map(yr => {
+        const active = state.year === yr;
+        return `<button
+          type="button"
+          data-yr="${yr}"
+          class="yr-chip px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+            active
+              ? "bg-green-50 text-green-700 border-green-500"
+              : "bg-white text-gray-500 border-gray-200 hover:text-gray-800"
+          }"
+        >${yr === "all" ? "전체연도" : yr}</button>`;
+      }).join("");
+
+      yearEl.querySelectorAll(".yr-chip").forEach(btn => {
         btn.addEventListener("click", () => {
           state.year = btn.dataset.yr;
           render();
@@ -274,31 +331,19 @@
           if (state.category !== "all" && item.category !== state.category) return false;
           if (state.year !== "all" && !item.date.startsWith(state.year)) return false;
           if (q) {
-            const hay = `${item.date} ${item.title} ${item.badge} ${(item.members || []).join(" ")} ${item.memo || ""}`.toLowerCase();
+            const dotDate = formatDotDate(item.date);
+            const hay = `${item.date} ${dotDate} ${item.title} ${(item.members || []).join(" ")} ${item.memo || ""}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         })
-        .sort((a, b) => b.date.localeCompare(a.date));
-    }
-
-    function applyGridLayout() {
-      const grid = document.getElementById("archiveGrid");
-      if (["all", "fancam", "challenge"].includes(state.category)) {
-        grid.className = "grid grid-cols-3 gap-4";
-      } else {
-        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
-      }
+        .sort((a, b) => state.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
     }
 
     function renderGrid() {
-      applyGridLayout();
       const filtered = getFilteredItems();
       const grid = document.getElementById("archiveGrid");
       const empty = document.getElementById("emptyState");
-      const stats = document.getElementById("statsText");
-
-      stats.textContent = `전체 ${state.items.length}개 중 ${filtered.length}개 표시 · 상한 기준: ~${MAX_DATE}`;
 
       if (!filtered.length) {
         grid.innerHTML = "";
@@ -308,30 +353,32 @@
 
       empty.classList.add("hidden");
       grid.innerHTML = filtered.map(item => {
-        const memberTags = (item.members || []).map(m => `<span class="px-1.5 py-0.5 text-[11px] rounded bg-sky-50 text-sky-700 font-medium">${escapeHtml(m)}</span>`).join("");
-        return `
-          <article class="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-video w-full overflow-hidden bg-slate-100">
-              ${getThumbnailHtml(item)}
-            </a>
-            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
-              <div>
-                <div class="flex items-center justify-between gap-1 text-[11px] text-slate-400 mb-1">
-                  <span>${escapeHtml(item.date)}</span>
-                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${escapeHtml(item.badge || CATEGORY_LABELS[item.category] || "")}</span>
-                </div>
-                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block text-sm font-semibold text-slate-800 hover:text-sky-600 line-clamp-2 leading-snug">
-                  ${escapeHtml(item.title)}
-                </a>
-                ${memberTags ? `<div class="flex flex-wrap gap-1 mt-1.5">${memberTags}</div>` : ""}
+        const catLabel = CATEGORY_LABELS[item.category] || item.category;
+        const membersHtml = (item.members || []).length
+          ? `<div class="flex flex-wrap gap-1 mt-1.5">${item.members.map(m => `<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-gray-100 text-gray-600">${escapeHtml(m)}</span>`).join("")}</div>`
+          : "";
+
+        return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-green-400 hover:shadow-md transition flex flex-col">
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-[4/3] w-full overflow-hidden bg-gray-100">
+            ${getPosterHtml(item)}
+          </a>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-green-50 text-green-700 text-xs font-bold">${escapeHtml(catLabel)}</span>
+                <span class="text-xs font-medium text-gray-400">${escapeHtml(formatDotDate(item.date))}</span>
               </div>
-              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" data-edit="${escapeHtml(item.id)}" class="edit-btn text-xs text-slate-500 hover:text-slate-800">수정</button>
-                <button type="button" data-del="${escapeHtml(item.id)}" class="del-btn text-xs text-rose-500 hover:text-rose-700">삭제</button>
-              </div>
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block text-[15px] font-bold text-gray-900 group-hover:text-green-700 line-clamp-2 leading-snug">
+                ${escapeHtml(item.title)}
+              </a>
+              ${membersHtml}
             </div>
-          </article>
-        `;
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-50">
+              <button type="button" data-edit="${escapeHtml(item.id)}" class="edit-btn text-[11px] font-medium text-gray-400 hover:text-gray-700">수정</button>
+              <button type="button" data-del="${escapeHtml(item.id)}" class="del-btn text-[11px] font-medium text-gray-400 hover:text-rose-600">삭제</button>
+            </div>
+          </div>
+        </article>`;
       }).join("");
 
       grid.querySelectorAll(".edit-btn").forEach(btn => {
@@ -350,7 +397,8 @@
     }
 
     function render() {
-      renderFilters();
+      document.getElementById("sortLabel").textContent = state.sortDesc ? "최신순" : "오래된순";
+      renderChips();
       renderGrid();
     }
 
@@ -361,20 +409,19 @@
       document.getElementById("modalTitle").textContent = id ? "항목 수정" : "항목 추가";
       document.getElementById("editId").value = id || "";
       if (id) {
-        const target = state.items.find(i => i.id === id);
-        if (target) {
-          document.getElementById("itemDate").value = target.date;
-          document.getElementById("itemCategory").value = target.category;
-          document.getElementById("itemTitle").value = target.title;
-          document.getElementById("itemUrl").value = target.url;
-          document.getElementById("itemBadge").value = target.badge || "";
-          document.getElementById("itemMembers").value = (target.members || []).join(", ");
-          document.getElementById("itemMemo").value = target.memo || "";
+        const t = state.items.find(i => i.id === id);
+        if (t) {
+          document.getElementById("itemDate").value = t.date;
+          document.getElementById("itemCategory").value = t.category;
+          document.getElementById("itemTitle").value = t.title;
+          document.getElementById("itemUrl").value = t.url;
+          document.getElementById("itemMembers").value = (t.members || []).join(", ");
+          document.getElementById("itemMemo").value = t.memo || "";
         }
       } else {
         form.reset();
         document.getElementById("itemDate").value = MAX_DATE;
-        document.getElementById("itemCategory").value = "challenge";
+        document.getElementById("itemCategory").value = "wv-live";
       }
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -394,12 +441,11 @@
         .filter(Boolean);
 
       const entry = {
-        id: id || "item_" + Date.now(),
+        id: id || "yj_" + Date.now(),
         date: document.getElementById("itemDate").value,
         category: document.getElementById("itemCategory").value,
         title: document.getElementById("itemTitle").value.trim(),
         url: document.getElementById("itemUrl").value.trim(),
-        badge: document.getElementById("itemBadge").value.trim(),
         members,
         memo: document.getElementById("itemMemo").value.trim()
       };
@@ -414,9 +460,24 @@
       render();
     });
 
+    document.getElementById("brandResetBtn").addEventListener("click", e => {
+      e.preventDefault();
+      state.category = "all";
+      state.year = "all";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    });
+
+    document.getElementById("sortToggleBtn").addEventListener("click", () => {
+      state.sortDesc = !state.sortDesc;
+      renderGrid();
+    });
+
     document.getElementById("openAddBtn").addEventListener("click", () => openModal());
     document.getElementById("closeModalBtn").addEventListener("click", closeModal);
     document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
     document.getElementById("searchInput").addEventListener("input", e => {
       state.search = e.target.value;
       renderGrid();
@@ -426,7 +487,7 @@
       const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "youngjae-archive.json";
+      a.download = "youngjae-archive-data.json";
       a.click();
     });
 
@@ -438,7 +499,7 @@
         try {
           const data = JSON.parse(reader.result);
           if (Array.isArray(data)) {
-            state.items = data.filter(item => item.date <= MAX_DATE);
+            state.items = data.filter(i => i.date <= MAX_DATE);
             saveItems();
             render();
           }
@@ -447,14 +508,6 @@
         }
       };
       reader.readAsText(file);
-    });
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (confirm("기본 아카이브 데이터로 되돌릴까요?")) {
-        localStorage.removeItem(STORAGE_KEY);
-        state.items = DEFAULT_ARCHIVE_DATA.map(item => ({ ...item, members: [...item.members] }));
-        render();
-      }
     });
 
     state.items = loadItems();
