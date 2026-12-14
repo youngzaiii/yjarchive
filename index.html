@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YOUNGJAE ARCHIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">♡ YOUNGJAE ARCHIVE ♡</h1>
+          <p id="statsText" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="제목, 날짜, 멤버 검색..."
+            class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-400"
+          />
+          <button
+            id="openAddBtn"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition"
+          >
+            + 항목 추가
+          </button>
+          <button
+            id="exportBtn"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition"
+          >
+            JSON 내보내기
+          </button>
+          <label
+            class="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition cursor-pointer"
+          >
+            JSON 가져오기
+            <input id="importInput" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button
+            id="resetBtn"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 transition"
+          >
+            초기화
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div id="categoryTabs" class="flex flex-wrap gap-1.5"></div>
+        <div id="yearFilters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="archiveGrid" class="grid gap-4"></div>
+    <div id="emptyState" class="hidden text-center py-16 text-slate-500 text-sm">
+      조건에 맞는 아카이브 항목이 없습니다.
+    </div>
+  </main>
+
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="modalTitle" class="text-lg font-bold">항목 추가</h2>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="itemForm" class="space-y-3">
+        <input type="hidden" id="editId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">날짜 (YYYY-MM-DD)</label>
+            <input id="itemDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">카테고리</label>
+            <select id="itemCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg">
+              <option value="fancam">Fancam</option>
+              <option value="challenge">Challenge</option>
+              <option value="cover">Cover</option>
+              <option value="instagram">Instagram</option>
+              <option value="twitter">Twitter</option>
+              <option value="wv-live">Weverse Live</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">제목</label>
+          <input id="itemTitle" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">원본 URL</label>
+          <input id="itemUrl" type="url" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">배지 (선택)</label>
+            <input id="itemBadge" type="text" placeholder="예: 직캠, 챌린지, 커버" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">멤버 (쉼표 구분)</label>
+            <input id="itemMembers" type="text" placeholder="예: 도훈, 지훈" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">메모 (선택)</label>
+          <textarea id="itemMemo" rows="2" class="w-full px-
