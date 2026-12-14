@@ -123,4 +123,342 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">메모 (선택)</label>
-          <textarea id="itemMemo" rows="2" class="w-full px-
+          <textarea id="itemMemo" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelModalBtn" type="button" class="px-4 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50">취소</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-sky-500 text-white hover:bg-sky-600">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "youngjae_unified_archive_v42";
+    const MAX_DATE = "2026-09-12";
+
+    const CATEGORY_LABELS = {
+      all: "All",
+      fancam: "Fancam",
+      challenge: "Challenge",
+      cover: "Cover",
+      instagram: "Instagram",
+      twitter: "Twitter",
+      "wv-live": "Weverse Live"
+    };
+
+    // 형식: [날짜, 카테고리, 제목, 배지, [멤버배열], 메모, 원본URL]
+    // 예: ["2025-08-24", "cover", "사랑은 여섯줄", "커버", [], "", "https://youtube.com/shorts/fqMuMURxpb0?si"]
+    const RAW_ENTRIES = [
+      ["2025-08-24", "cover", "사랑은 여섯줄", "커버", [], "", "https://youtube.com/shorts/fqMuMURxpb0?si"]
+    ];
+
+    const DEFAULT_ARCHIVE_DATA = RAW_ENTRIES.map((item, index) => ({
+      id: "item_" + (index + 1),
+      date: item[0],
+      category: item[1],
+      title: item[2],
+      badge: item[3],
+      members: item[4] || [],
+      memo: item[5] || "",
+      url: item[6]
+    }));
+
+    let state = {
+      category: "all",
+      year: "all",
+      search: "",
+      items: []
+    };
+
+    function loadItems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(item => item.date <= MAX_DATE);
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return DEFAULT_ARCHIVE_DATA.map(item => ({ ...item, members: [...item.members] }));
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return "";
+      const patterns = [
+        /youtu\.be\/([a-zA-Z0-9_-]{6,})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/,
+        /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{6,})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/
+      ];
+      for (const re of patterns) {
+        const match = url.match(re);
+        if (match && match[1]) return match[1];
+      }
+      return "";
+    }
+
+    function getThumbnailHtml(item) {
+      const ytId = extractYoutubeId(item.url);
+      if (ytId) {
+        const thumbUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+        return `<img src="${thumbUrl}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="hidden w-full h-full items-center justify-center bg-slate-100 text-slate-600 text-xs font-semibold px-3 text-center">${escapeHtml(CATEGORY_LABELS[item.category] || item.category)}</div>`;
+      }
+      const labelMap = {
+        instagram: "Instagram",
+        twitter: "Twitter / X",
+        "wv-live": "Weverse Live",
+        cover: "Cover",
+        fancam: "Fancam",
+        challenge: "Challenge"
+      };
+      return `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-sky-50 text-slate-700 px-3 text-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">${escapeHtml(labelMap[item.category] || item.category)}</span>
+        <span class="text-xs text-slate-500 mt-1">${escapeHtml(item.badge || "")}</span>
+      </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFilters() {
+      const tabsEl = document.getElementById("categoryTabs");
+      tabsEl.innerHTML = Object.entries(CATEGORY_LABELS).map(([key, label]) => {
+        const active = state.category === key;
+        return `<button type="button" data-cat="${key}" class="cat-btn px-3 py-1.5 text-xs font-semibold rounded-full transition ${
+          active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+        }">${label}</button>`;
+      }).join("");
+
+      const years = ["all", ...Array.from(new Set(state.items.map(i => i.date.slice(0, 4)))).sort().reverse()];
+      const yearsEl = document.getElementById("yearFilters");
+      yearsEl.innerHTML = years.map(yr => {
+        const active = state.year === yr;
+        const text = yr === "all" ? "전체 연도" : `${yr}년`;
+        return `<button type="button" data-yr="${yr}" class="yr-btn px-2.5 py-1 text-xs font-medium rounded-lg border transition ${
+          active ? "bg-sky-500 text-white border-sky-500" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+        }">${text}</button>`;
+      }).join("");
+
+      tabsEl.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          render();
+        });
+      });
+
+      yearsEl.querySelectorAll(".yr-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.year = btn.dataset.yr;
+          render();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return state.items
+        .filter(item => {
+          if (state.category !== "all" && item.category !== state.category) return false;
+          if (state.year !== "all" && !item.date.startsWith(state.year)) return false;
+          if (q) {
+            const hay = `${item.date} ${item.title} ${item.badge} ${(item.members || []).join(" ")} ${item.memo || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function applyGridLayout() {
+      const grid = document.getElementById("archiveGrid");
+      if (["all", "fancam", "challenge"].includes(state.category)) {
+        grid.className = "grid grid-cols-3 gap-4";
+      } else {
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+      }
+    }
+
+    function renderGrid() {
+      applyGridLayout();
+      const filtered = getFilteredItems();
+      const grid = document.getElementById("archiveGrid");
+      const empty = document.getElementById("emptyState");
+      const stats = document.getElementById("statsText");
+
+      stats.textContent = `전체 ${state.items.length}개 중 ${filtered.length}개 표시 · 상한 기준: ~${MAX_DATE}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(item => {
+        const memberTags = (item.members || []).map(m => `<span class="px-1.5 py-0.5 text-[11px] rounded bg-sky-50 text-sky-700 font-medium">${escapeHtml(m)}</span>`).join("");
+        return `
+          <article class="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block aspect-video w-full overflow-hidden bg-slate-100">
+              ${getThumbnailHtml(item)}
+            </a>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-1 text-[11px] text-slate-400 mb-1">
+                  <span>${escapeHtml(item.date)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${escapeHtml(item.badge || CATEGORY_LABELS[item.category] || "")}</span>
+                </div>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block text-sm font-semibold text-slate-800 hover:text-sky-600 line-clamp-2 leading-snug">
+                  ${escapeHtml(item.title)}
+                </a>
+                ${memberTags ? `<div class="flex flex-wrap gap-1 mt-1.5">${memberTags}</div>` : ""}
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" data-edit="${escapeHtml(item.id)}" class="edit-btn text-xs text-slate-500 hover:text-slate-800">수정</button>
+                <button type="button" data-del="${escapeHtml(item.id)}" class="del-btn text-xs text-rose-500 hover:text-rose-700">삭제</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => openModal(btn.dataset.edit));
+      });
+
+      grid.querySelectorAll(".del-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (confirm("이 항목을 삭제할까요?")) {
+            state.items = state.items.filter(i => i.id !== btn.dataset.del);
+            saveItems();
+            render();
+          }
+        });
+      });
+    }
+
+    function render() {
+      renderFilters();
+      renderGrid();
+    }
+
+    const modal = document.getElementById("itemModal");
+    const form = document.getElementById("itemForm");
+
+    function openModal(id = null) {
+      document.getElementById("modalTitle").textContent = id ? "항목 수정" : "항목 추가";
+      document.getElementById("editId").value = id || "";
+      if (id) {
+        const target = state.items.find(i => i.id === id);
+        if (target) {
+          document.getElementById("itemDate").value = target.date;
+          document.getElementById("itemCategory").value = target.category;
+          document.getElementById("itemTitle").value = target.title;
+          document.getElementById("itemUrl").value = target.url;
+          document.getElementById("itemBadge").value = target.badge || "";
+          document.getElementById("itemMembers").value = (target.members || []).join(", ");
+          document.getElementById("itemMemo").value = target.memo || "";
+        }
+      } else {
+        form.reset();
+        document.getElementById("itemDate").value = MAX_DATE;
+        document.getElementById("itemCategory").value = "challenge";
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const members = document.getElementById("itemMembers").value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const entry = {
+        id: id || "item_" + Date.now(),
+        date: document.getElementById("itemDate").value,
+        category: document.getElementById("itemCategory").value,
+        title: document.getElementById("itemTitle").value.trim(),
+        url: document.getElementById("itemUrl").value.trim(),
+        badge: document.getElementById("itemBadge").value.trim(),
+        members,
+        memo: document.getElementById("itemMemo").value.trim()
+      };
+
+      if (id) {
+        state.items = state.items.map(i => i.id === id ? entry : i);
+      } else {
+        state.items.push(entry);
+      }
+      saveItems();
+      closeModal();
+      render();
+    });
+
+    document.getElementById("openAddBtn").addEventListener("click", () => openModal());
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "youngjae-archive.json";
+      a.click();
+    });
+
+    document.getElementById("importInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) {
+            state.items = data.filter(item => item.date <= MAX_DATE);
+            saveItems();
+            render();
+          }
+        } catch (err) {
+          alert("올바른 JSON 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("기본 아카이브 데이터로 되돌릴까요?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state.items = DEFAULT_ARCHIVE_DATA.map(item => ({ ...item, members: [...item.members] }));
+        render();
+      }
+    });
+
+    state.items = loadItems();
+    render();
+  </script>
+</body>
+</html>
