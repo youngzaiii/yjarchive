@@ -48,6 +48,11 @@
                   radial-gradient(circle at 12% 72%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 24%, transparent 24.5%),
                   linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
     }
+    .cover-poster {
+      background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.14) 18%, transparent 18.5%),
+                  radial-gradient(circle at 12% 72%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 24%, transparent 24.5%),
+                  linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-white text-gray-900">
@@ -136,8 +141,6 @@
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">카테고리</label>
             <select id="itemCategory" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl">
-              <option value="wv-post">위버스 포스트</option>
-              <option value="wv-comment">위버스 댓글</option>
               <option value="wv-live">위버스 라이브</option>
               <option value="instagram">인스타 사진</option>
               <option value="twitter">트위터 포스트</option>
@@ -186,14 +189,12 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "youngjae_green_archive_v6";
+    const STORAGE_KEY = "youngjae_green_archive_v7";
     const WEVERSE_THUMB_CACHE_KEY = "youngjae_weverse_thumb_cache_v1";
     const MAX_DATE = "2026-12-31";
 
     const CATEGORY_ORDER = [
       "all",
-      "wv-post",
-      "wv-comment",
       "wv-live",
       "instagram",
       "twitter",
@@ -205,8 +206,6 @@
 
     const CATEGORY_LABELS = {
       all: "전체",
-      "wv-post": "위버스 포스트",
-      "wv-comment": "위버스 댓글",
       "wv-live": "위버스 라이브",
       instagram: "인스타 사진",
       twitter: "트위터 포스트",
@@ -217,8 +216,9 @@
     };
 
     // [날짜, 카테고리, 제목, [멤버], 방송사/종류메모, 원본URL, 썸네일이미지URL(선택)]
+    // 여기에 정리해 드린 RAW_ENTRIES 목록을 붙여넣어 사용하세요.
     const RAW_ENTRIES = [
-       ["2024-01-23", "fancam", "첫 만남은 계획대로 되지 않아", [], "TWS: Debut Show", "https://youtu.be/OYK9DHYPXDw?feature=shared"],
+        ["2024-01-23", "fancam", "첫 만남은 계획대로 되지 않아", [], "TWS: Debut Show", "https://youtu.be/OYK9DHYPXDw?feature=shared"],
       ["2024-01-23", "fancam", "BFF", [], "TWS: Debut Show", "https://youtu.be/P6yRJpJrl0U?si=pwTtN0I9dbTwu46g"],
       ["2024-01-23", "fancam", "Oh MyMy : 7s", [], "TWS: Debut Show", "https://youtu.be/YwP4UDS5gvU?feature=shared"],
       ["2024-01-23", "challenge", "첫만남챌린지🫧", ["도훈", "신유"], "챌린지", "https://youtube.com/shorts/ZfJPHebzYN4?si=3rFpsb05PNs6FvoE"],
@@ -916,6 +916,7 @@
       ["2025-10-19", "wv-live", "시먀토크🌉 (with 영자이)", [], "위버스 라이브", "https://weverse.io/tws/live/2-165835916?hl=ko", ""],
       ["2025-10-25", "wv-live", "안녕🤗", [], "위버스 라이브", "https://weverse.io/tws/live/1-166072034?hl=ko", ""],
       ["2025-10-29", "wv-live", "작두즈", ["지훈", "경민"], "위버스 라이브", "https://weverse.io/tws/live/3-213119350?hl=ko", ""]
+
     ];
 
     function normalizeCategory(cat) {
@@ -990,7 +991,6 @@
       }
     }
 
-    // 위버스 라이브 URL에서 OG 썸네일 자동 추출
     async function fetchWeverseLiveThumbnail(liveUrl) {
       if (!liveUrl || weverseFetchQueue.has(liveUrl)) return;
       const cache = getWeverseCache();
@@ -1116,7 +1116,6 @@
       />`;
     }
 
-    // 공통 커스텀/유튜브/위버스라이브 썸네일 렌더러
     function buildMediaBlock(item, options) {
       const {
         aspectClass = "aspect-[4/3]",
@@ -1131,7 +1130,6 @@
       const ytId = extractYoutubeId(item.url);
       let customThumb = String(item.thumb || "").trim();
 
-      // 위버스 라이브의 경우 캐시된 썸네일 또는 자동 추출 트리거
       if (!customThumb && normalizeCategory(item.category) === "wv-live" && item.url) {
         const cache = getWeverseCache();
         if (cache[item.url]) {
@@ -1219,6 +1217,30 @@
       </article>`;
     }
 
+    // 커버 카드: 16:9(aspect-video) + 제목 앞 '커버' 버튼 제거
+    function renderCoverCard(item) {
+      const dotDate = formatDotDate(item.date);
+
+      const mediaHtml = buildMediaBlock(item, {
+        aspectClass: "aspect-video",
+        posterClass: "cover-poster",
+        badgeLabel: "COVER",
+        displayTitle: item.title,
+        isVertical: false,
+        showPlayCircle: true
+      });
+
+      return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-teal-400 hover:shadow-md transition flex flex-col">
+        ${mediaHtml}
+        <div class="px-4 py-3.5 flex flex-col gap-1.5">
+          <div class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</div>
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-bold text-gray-900 group-hover:text-teal-700 line-clamp-2 leading-snug">
+            ${escapeHtml(item.title)}
+          </a>
+        </div>
+      </article>`;
+    }
+
     function renderInstagramCard(item) {
       const dotDate = formatDotDate(item.date);
       const cleanTitle = cleanInstagramTitle(item.title);
@@ -1255,17 +1277,17 @@
       });
 
       const memberBadgesHtml = members.length
-        ? `<div class="flex items-center flex-wrap gap-1">${members.map(m => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-50 text-amber-700">${escapeHtml(m)}</span>`).join("")}</div>`
+        ? `<div class="flex items-center flex-wrap gap-1">${members.map(m => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-amber-300 bg-amber-50 text-amber-700">${escapeHtml(m)}</span>`).join("")}</div>`
         : "";
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-violet-300 hover:shadow-md transition flex flex-col">
         ${mediaHtml}
-        <div class="px-4 py-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
+        <div class="px-3.5 py-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <span class="text-[11px] font-medium text-gray-400">${escapeHtml(dotDate)}</span>
             ${memberBadgesHtml}
           </div>
-          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[15px] font-bold text-gray-900 group-hover:text-violet-700 line-clamp-2 leading-snug">
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-gray-900 group-hover:text-violet-700 line-clamp-2 leading-snug">
             ${escapeHtml(item.title)}
           </a>
         </div>
@@ -1304,10 +1326,12 @@
 
     function renderChips() {
       const chipsEl = document.getElementById("categoryChips");
+      const visibleItems = state.items.filter(i => CATEGORY_ORDER.includes(normalizeCategory(i.category)));
+
       chipsEl.innerHTML = CATEGORY_ORDER.map(cat => {
         const count = cat === "all"
-          ? state.items.length
-          : state.items.filter(i => normalizeCategory(i.category) === cat).length;
+          ? visibleItems.length
+          : visibleItems.filter(i => normalizeCategory(i.category) === cat).length;
         const active = state.category === cat;
         return `<button
           type="button"
@@ -1350,6 +1374,7 @@
       return state.items
         .filter(item => {
           const cat = normalizeCategory(item.category);
+          if (!CATEGORY_ORDER.includes(cat)) return false;
           if (state.category !== "all" && cat !== state.category) return false;
           if (q) {
             const dotDate = formatDotDate(item.date);
@@ -1366,6 +1391,13 @@
       const grid = document.getElementById("archiveGrid");
       const empty = document.getElementById("emptyState");
 
+      // 챌린지 탭은 한 줄에 4개(lg:grid-cols-4), 나머지 탭은 한 줄에 3개(lg:grid-cols-3)
+      if (state.category === "challenge") {
+        grid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4";
+      } else {
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5";
+      }
+
       if (!filtered.length) {
         grid.innerHTML = "";
         empty.classList.remove("hidden");
@@ -1376,6 +1408,7 @@
       grid.innerHTML = filtered.map(item => {
         const cat = normalizeCategory(item.category);
         if (cat === "fancam") return renderFancamCard(item);
+        if (cat === "cover") return renderCoverCard(item);
         if (cat === "instagram") return renderInstagramCard(item);
         if (cat === "challenge") return renderChallengeCard(item);
         return renderDefaultCard(item);
@@ -1560,9 +1593,3 @@
   </script>
 </body>
 </html>
-
-
-
-      
-    
-   
