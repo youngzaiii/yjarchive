@@ -11,10 +11,7 @@
   <style>
     :root {
       --brand-green: #16a34a;
-      --brand-green-dark: #15803d;
-      --brand-green-soft: #dcfce7;
       --surface-bg: #ffffff;
-      --card-border: #e5e7eb;
     }
     body {
       font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
@@ -106,7 +103,6 @@
         <button id="closeModalBtn" type="button" class="text-gray-400 hover:text-gray-700 text-xl leading-none">&times;</button>
       </div>
       <form id="itemForm" class="space-y-3">
-        <input type="hidden" id="editId" />
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">날짜 (YYYY-MM-DD)</label>
@@ -123,6 +119,8 @@
               <option value="fancam">직캠</option>
               <option value="cover">커버</option>
               <option value="challenge">챌린지</option>
+              <option value="log-247">24/7 log</option>
+              <option value="shared-247">247shared</option>
             </select>
           </div>
         </div>
@@ -153,7 +151,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "youngjae_green_archive_v1";
+    const STORAGE_KEY = "youngjae_green_archive_v2";
     const MAX_DATE = "2026-09-12";
 
     const CATEGORY_ORDER = [
@@ -165,7 +163,9 @@
       "twitter",
       "fancam",
       "cover",
-      "challenge"
+      "challenge",
+      "log-247",
+      "shared-247"
     ];
 
     const CATEGORY_LABELS = {
@@ -177,12 +177,20 @@
       twitter: "트위터 포스트",
       fancam: "직캠",
       cover: "커버",
-      challenge: "챌린지"
+      challenge: "챌린지",
+      "log-247": "24/7 log",
+      "shared-247": "247shared"
     };
 
     // [날짜, 카테고리, 제목, [멤버], 메모, 원본URL]
+    // URL은 실제 링크로 교체해 사용하세요.
     const RAW_ENTRIES = [
-      ["2025-08-24", "cover", "사랑은 여섯줄", [], "", "https://youtube.com/shorts/fqMuMURxpb0?si"]
+      ["2026-07-05", "challenge", "Call Me Maybe", ["도훈", "지훈"], "챌린지", "https://www.youtube.com/shorts/"],
+      ["2025-08-24", "cover", "사랑은 여섯줄", [], "커버", "https://youtube.com/shorts/fqMuMURxpb0?si"],
+      ["2025-08-24", "cover", "내 사랑 내 곁에", [], "커버", "https://www.youtube.com/watch?v="],
+      ["2025-08-24", "cover", "보컬 앞머리", [], "앞머리 · 커버", "https://www.youtube.com/watch?v="],
+      ["2026-05-01", "log-247", "24/7 log", [], "브이로그", "https://www.youtube.com/watch?v="],
+      ["2026-05-02", "shared-247", "247shared", [], "비하인드", "https://www.youtube.com/watch?v="]
     ];
 
     const DEFAULT_ARCHIVE_DATA = RAW_ENTRIES.map((item, idx) => ({
@@ -373,27 +381,9 @@
               </a>
               ${membersHtml}
             </div>
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-50">
-              <button type="button" data-edit="${escapeHtml(item.id)}" class="edit-btn text-[11px] font-medium text-gray-400 hover:text-gray-700">수정</button>
-              <button type="button" data-del="${escapeHtml(item.id)}" class="del-btn text-[11px] font-medium text-gray-400 hover:text-rose-600">삭제</button>
-            </div>
           </div>
         </article>`;
       }).join("");
-
-      grid.querySelectorAll(".edit-btn").forEach(btn => {
-        btn.addEventListener("click", () => openModal(btn.dataset.edit));
-      });
-
-      grid.querySelectorAll(".del-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (confirm("이 항목을 삭제할까요?")) {
-            state.items = state.items.filter(i => i.id !== btn.dataset.del);
-            saveItems();
-            render();
-          }
-        });
-      });
     }
 
     function render() {
@@ -405,24 +395,10 @@
     const modal = document.getElementById("itemModal");
     const form = document.getElementById("itemForm");
 
-    function openModal(id = null) {
-      document.getElementById("modalTitle").textContent = id ? "항목 수정" : "항목 추가";
-      document.getElementById("editId").value = id || "";
-      if (id) {
-        const t = state.items.find(i => i.id === id);
-        if (t) {
-          document.getElementById("itemDate").value = t.date;
-          document.getElementById("itemCategory").value = t.category;
-          document.getElementById("itemTitle").value = t.title;
-          document.getElementById("itemUrl").value = t.url;
-          document.getElementById("itemMembers").value = (t.members || []).join(", ");
-          document.getElementById("itemMemo").value = t.memo || "";
-        }
-      } else {
-        form.reset();
-        document.getElementById("itemDate").value = MAX_DATE;
-        document.getElementById("itemCategory").value = "wv-live";
-      }
+    function openModal() {
+      form.reset();
+      document.getElementById("itemDate").value = MAX_DATE;
+      document.getElementById("itemCategory").value = "cover";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -434,14 +410,13 @@
 
     form.addEventListener("submit", e => {
       e.preventDefault();
-      const id = document.getElementById("editId").value;
       const members = document.getElementById("itemMembers").value
         .split(",")
         .map(s => s.trim())
         .filter(Boolean);
 
       const entry = {
-        id: id || "yj_" + Date.now(),
+        id: "yj_" + Date.now(),
         date: document.getElementById("itemDate").value,
         category: document.getElementById("itemCategory").value,
         title: document.getElementById("itemTitle").value.trim(),
@@ -450,11 +425,7 @@
         memo: document.getElementById("itemMemo").value.trim()
       };
 
-      if (id) {
-        state.items = state.items.map(i => i.id === id ? entry : i);
-      } else {
-        state.items.push(entry);
-      }
+      state.items.push(entry);
       saveItems();
       closeModal();
       render();
@@ -474,7 +445,7 @@
       renderGrid();
     });
 
-    document.getElementById("openAddBtn").addEventListener("click", () => openModal());
+    document.getElementById("openAddBtn").addEventListener("click", openModal);
     document.getElementById("closeModalBtn").addEventListener("click", closeModal);
     document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
 
