@@ -56,70 +56,87 @@
   </style>
 </head>
 <body class="min-h-screen bg-white text-gray-900">
+  <!-- 상단바 전체 고정 (로고 + 검색창 + 카테고리/년도/정렬) -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <button id="brandResetBtn" type="button" class="flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight text-green-600 text-left">
-        <span class="w-2.5 h-2.5 rounded-full bg-green-600 inline-block"></span>
-        <span>YOUNGJAE ARCHIVE</span>
-      </button>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <button id="brandResetBtn" type="button" class="flex items-center gap-2 text-lg sm:text-xl font-extrabold tracking-tight text-green-600 text-left">
+          <span class="w-2.5 h-2.5 rounded-full bg-green-600 inline-block"></span>
+          <span>YOUNGJAE ARCHIVE</span>
+        </button>
 
-      <div id="adminToolbar" class="hidden items-center gap-2">
-        <button
-          id="openAddBtn"
-          type="button"
-          class="px-3 py-2 rounded-full border border-gray-200 hover:border-green-500 hover:text-green-600 text-gray-600 text-xs font-semibold transition"
-        >
-          + 추가
-        </button>
-        <button
-          id="exportBtn"
-          type="button"
-          class="px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition"
-        >
-          JSON 내보내기
-        </button>
-        <label
-          class="px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition cursor-pointer"
-        >
-          JSON 가져오기
-          <input id="importInput" type="file" accept="application/json" class="hidden" />
-        </label>
+        <div id="adminToolbar" class="hidden items-center gap-2">
+          <button
+            id="openAddBtn"
+            type="button"
+            class="px-3 py-2 rounded-full border border-gray-200 hover:border-green-500 hover:text-green-600 text-gray-600 text-xs font-semibold transition"
+          >
+            + 추가
+          </button>
+          <button
+            id="exportBtn"
+            type="button"
+            class="px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition"
+          >
+            JSON 내보내기
+          </button>
+          <label
+            class="px-3 py-2 rounded-full border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-medium transition cursor-pointer"
+          >
+            JSON 가져오기
+            <input id="importInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="relative">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="날짜(예: 2026.05), 제목, 내용, 멤버 키워드 검색..."
+          class="w-full px-4 py-2.5 text-sm bg-white border border-gray-200 rounded-2xl text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/15 transition"
+        />
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- 년도 필터 추가 -->
+          <select
+            id="yearFilter"
+            class="px-2.5 py-1.5 rounded-full bg-gray-100 text-xs font-bold text-gray-700 border-0 focus:outline-none focus:ring-2 focus:ring-green-500/20 cursor-pointer"
+          >
+            <option value="all">전체 년도</option>
+            <option value="2026">2026년</option>
+            <option value="2025">2025년</option>
+            <option value="2024">2024년</option>
+          </select>
+
+          <div class="inline-flex items-center rounded-full bg-gray-100 p-1">
+            <button
+              id="sortDescBtn"
+              type="button"
+              class="px-3 py-1 rounded-full text-xs font-bold transition bg-white text-gray-900 shadow-sm"
+            >
+              최신순
+            </button>
+            <button
+              id="sortAscBtn"
+              type="button"
+              class="px-3 py-1 rounded-full text-xs font-bold transition text-gray-500 hover:text-gray-800"
+            >
+              오래된순
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-4 sm:space-y-5">
-    <div class="relative">
-      <input
-        id="searchInput"
-        type="text"
-        placeholder="날짜(예: 2026.05), 제목, 내용, 멤버 키워드 검색..."
-        class="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-2xl text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/15 transition"
-      />
-    </div>
-
-    <div class="flex items-center justify-between gap-3">
-      <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
-
-      <div class="inline-flex items-center rounded-full bg-gray-100 p-1 shrink-0">
-        <button
-          id="sortDescBtn"
-          type="button"
-          class="px-3 py-1 rounded-full text-xs font-bold transition bg-white text-gray-900 shadow-sm"
-        >
-          최신순
-        </button>
-        <button
-          id="sortAscBtn"
-          type="button"
-          class="px-3 py-1 rounded-full text-xs font-bold transition text-gray-500 hover:text-gray-800"
-        >
-          오래된순
-        </button>
-      </div>
-    </div>
-
-    <div id="archiveGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5"></div>
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+    <!-- 기본 한 줄에 4개씩 (lg:grid-cols-4) -->
+    <div id="archiveGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></div>
 
     <div id="emptyState" class="hidden text-center py-20 text-gray-400 text-sm">
       조건에 맞는 아카이브 항목이 없습니다.
@@ -1719,7 +1736,6 @@
     function normalizeThumb(rawThumb) {
       if (Array.isArray(rawThumb)) {
         if (!rawThumb.length) return "";
-        // s156_webp 같은 작은 프로필 아이콘보다 원본 사진(image.jpg 등) 우선 선택
         const fullImg = rawThumb.find(u => !String(u).includes("s156_webp"));
         return String(fullImg || rawThumb[0] || "").trim();
       }
@@ -1778,6 +1794,7 @@
 
     let state = {
       category: "all",
+      year: "all",
       search: "",
       sortDesc: true,
       items: []
@@ -1905,7 +1922,7 @@
       } else {
         imgEl.style.display = "none";
         if (imgEl.nextElementSibling) {
-          imgEl.nextElementSibling.style.display = "flex";
+          imgEl.nextElementSibling.style.display = "block";
         }
       }
     }
@@ -1930,14 +1947,10 @@
     function buildMediaBlock(item, options) {
       const {
         aspectClass = "aspect-[4/3]",
-        posterClass = "wv-poster",
-        badgeLabel = "",
         displayTitle = item.title,
-        isVertical = false,
-        showPlayCircle = false
+        isVertical = false
       } = options;
 
-      const dotDate = formatDotDate(item.date);
       const ytId = extractYoutubeId(item.url);
       let customThumb = normalizeThumb(item.thumb);
 
@@ -1950,25 +1963,9 @@
         }
       }
 
-      const fallbackPoster = `<div class="w-full h-full flex flex-col justify-between p-3 sm:p-4 ${posterClass} text-white">
-        <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-white/90">
-          ${escapeHtml(badgeLabel)} · ${escapeHtml(dotDate)}
-        </div>
-        ${showPlayCircle ? `<div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-xs sm:text-sm">&#9654;</div>` : ""}
-        <div class="text-[11px] sm:text-[13px] font-bold text-white line-clamp-2">
-          ${escapeHtml(displayTitle)}
-        </div>
-      </div>`;
-
-      const fallbackHiddenPoster = `<div style="display:none;" class="w-full h-full flex-col justify-between p-3 sm:p-4 ${posterClass} text-white">
-        <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-white/90">
-          ${escapeHtml(badgeLabel)} · ${escapeHtml(dotDate)}
-        </div>
-        ${showPlayCircle ? `<div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/25 self-center flex items-center justify-center text-white text-xs sm:text-sm">&#9654;</div>` : ""}
-        <div class="text-[11px] sm:text-[13px] font-bold text-white line-clamp-2">
-          ${escapeHtml(displayTitle)}
-        </div>
-      </div>`;
+      // 사진이 없거나 로딩 실패 시 모든 카테고리 흰색 단색 창 표시
+      const fallbackPoster = `<div class="w-full h-full bg-white border-b border-gray-100"></div>`;
+      const fallbackHiddenPoster = `<div style="display:none;" class="w-full h-full bg-white border-b border-gray-100"></div>`;
 
       let inner = "";
       if (customThumb) {
@@ -1976,7 +1973,7 @@
           src="${escapeHtml(customThumb)}"
           alt="${escapeHtml(displayTitle)}"
           loading="lazy"
-          onerror="this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='flex'; }"
+          onerror="this.style.display='none'; if(this.nextElementSibling){ this.nextElementSibling.style.display='block'; }"
           class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition duration-300"
         />${fallbackHiddenPoster}`;
       } else if (ytId) {
@@ -1985,7 +1982,7 @@
         inner = fallbackPoster;
       }
 
-      return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block ${aspectClass} w-full overflow-hidden bg-gray-100">
+      return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block ${aspectClass} w-full overflow-hidden bg-white">
         ${inner}
       </a>`;
     }
@@ -2006,8 +2003,6 @@
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass: "aspect-video",
-        posterClass: "twitter-poster",
-        badgeLabel: "FANCAM",
         displayTitle: songTitle,
         isVertical: false
       });
@@ -2033,11 +2028,8 @@
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass: "aspect-video",
-        posterClass: "cover-poster",
-        badgeLabel: "COVER",
         displayTitle: item.title,
-        isVertical: false,
-        showPlayCircle: true
+        isVertical: false
       });
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-teal-400 hover:shadow-md transition flex flex-col">
@@ -2057,8 +2049,6 @@
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass: "aspect-[4/3]",
-        posterClass: "insta-poster",
-        badgeLabel: "INSTAGRAM",
         displayTitle: cleanTitle,
         isVertical: false
       });
@@ -2080,8 +2070,6 @@
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass: "aspect-[9/16]",
-        posterClass: "challenge-poster",
-        badgeLabel: "CHALLENGE",
         displayTitle: item.title,
         isVertical: true
       });
@@ -2108,16 +2096,12 @@
       const dotDate = formatDotDate(item.date);
       const cat = normalizeCategory(item.category);
       const catLabel = CATEGORY_LABELS[cat] || cat;
-      const posterClass = cat === "twitter" ? "twitter-poster" : "wv-poster";
       const aspectClass = cat === "vlog" ? "aspect-video" : "aspect-[4/3]";
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass,
-        posterClass,
-        badgeLabel: catLabel,
         displayTitle: item.title,
-        isVertical: false,
-        showPlayCircle: cat === "wv-live" || cat === "vlog"
+        isVertical: false
       });
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-green-400 hover:shadow-md transition flex flex-col">
@@ -2134,28 +2118,22 @@
       </article>`;
     }
 
+    // 카테고리 옆 갯수 표시 제거
     function renderChips() {
       const chipsEl = document.getElementById("categoryChips");
-      const visibleItems = state.items.filter(i => CATEGORY_ORDER.includes(normalizeCategory(i.category)));
 
       chipsEl.innerHTML = CATEGORY_ORDER.map(cat => {
-        const count = cat === "all"
-          ? visibleItems.length
-          : visibleItems.filter(i => normalizeCategory(i.category) === cat).length;
         const active = state.category === cat;
         return `<button
           type="button"
           data-cat="${cat}"
-          class="cat-chip shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${
+          class="cat-chip shrink-0 inline-flex items-center px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${
             active
               ? "bg-green-600 text-white border-green-600 shadow-sm"
               : "bg-white text-gray-700 border-gray-200 hover:border-green-300"
           }"
         >
           <span>${CATEGORY_LABELS[cat]}</span>
-          <span class="px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
-            active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
-          }">${count}</span>
         </button>`;
       }).join("");
 
@@ -2186,6 +2164,7 @@
           const cat = normalizeCategory(item.category);
           if (!CATEGORY_ORDER.includes(cat)) return false;
           if (state.category !== "all" && cat !== state.category) return false;
+          if (state.year !== "all" && !normalizeDate(item.date).startsWith(state.year)) return false;
           if (q) {
             const dotDate = formatDotDate(item.date);
             const hay = `${item.date} ${dotDate} ${item.title} ${cleanFancamTitle(item.title)} ${cleanInstagramTitle(item.title)} ${(item.members || []).join(" ")} ${item.memo || ""}`.toLowerCase();
@@ -2201,12 +2180,11 @@
       const grid = document.getElementById("archiveGrid");
       const empty = document.getElementById("emptyState");
 
-      // 모바일: 챌린지는 한 줄에 3개(grid-cols-3), 나머지(직캠·전체 등)는 한 줄에 2개(grid-cols-2)
-      // PC 전체 화면(lg 이상): 모두 한 줄에 3개(lg:grid-cols-3)
+      // 챌린지는 한 줄에 5개(lg:grid-cols-5), 나머지는 한 줄에 4개(lg:grid-cols-4)
       if (state.category === "challenge") {
-        grid.className = "grid grid-cols-3 gap-2.5 sm:gap-5";
+        grid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4";
       } else {
-        grid.className = "grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5";
+        grid.className = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5";
       }
 
       if (!filtered.length) {
@@ -2344,9 +2322,16 @@
         syncAdminUI();
       }
       state.category = "all";
+      state.year = "all";
       state.search = "";
+      document.getElementById("yearFilter").value = "all";
       document.getElementById("searchInput").value = "";
       render();
+    });
+
+    document.getElementById("yearFilter").addEventListener("change", e => {
+      state.year = e.target.value;
+      renderGrid();
     });
 
     document.getElementById("sortDescBtn").addEventListener("click", () => {
