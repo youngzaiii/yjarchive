@@ -165,7 +165,7 @@
               <option value="fancam">직캠</option>
               <option value="cover">커버</option>
               <option value="challenge">챌린지</option>
-              <option value="vlog">브이로그</option>
+              <option value="content">콘텐츠</option>
             </select>
           </div>
         </div>
@@ -220,7 +220,7 @@
       "fancam",
       "cover",
       "challenge",
-      "vlog"
+      "content"
     ];
 
     const CATEGORY_LABELS = {
@@ -232,7 +232,7 @@
       fancam: "직캠",
       cover: "커버",
       challenge: "챌린지",
-      vlog: "브이로그"
+      content: "콘텐츠"
     };
 
     // [날짜, 카테고리, 제목, [멤버], 방송사/종류메모, 원본URL, 썸네일이미지URL(또는 배열)]
@@ -915,28 +915,28 @@
       ["2025-05-18", "instagram", "⭐️🤛🤛🤛", [], "", "https://www.instagram.com/p/DYeMBsigR1S/", ""],
       ["2026-05-17", "twitter", "42들! 오늘로써 '널 따라가' 활동이 이렇게 끝이 났네요..ㅠ", [], "", "https://x.com/i/status/2055922706214982018", ""],
       ["2026-05-17", "challenge", "열어 제껴 roof", ["지훈"], "챌린지", "https://youtube.com/shorts/C8_GDGUdDB4?si=vmexEcgR14L1uGRL", ""],
-      ["2024-08-30", "wv-live", "수박박🍉 먹방!", [], "위버스 라이브", "https://weverse.io/tws/live/3-177146369?hl=ko", ""],
-      ["2024-10-16", "wv-live", "영재의 방🚪", [], "위버스 라이브", "https://weverse.io/tws/live/2-150918756?hl=ko", ""],
-      ["2024-10-23", "wv-live", "영재의 스팟라이브🌃", [], "위버스 라이브", "https://weverse.io/tws/live/2-151282183?hl=ko", ""],
-      ["2025-01-15", "wv-live", "일상 속 고요함을 찾아서 / 수요일이 좋다! 영자이의 디너라디오", [], "위버스 라이브", "https://weverse.io/tws/live/3-189998699?hl=ko", ""],
-      ["2025-03-24", "wv-live", "간식타임🤗", [], "위버스 라이브", "https://weverse.io/tws/live/1-157345318?hl=ko", ""],
-      ["2025-05-11", "wv-live", "오늘이 가기 전에 42와 수다타임( KCON 모두 고생많으셨습니다🥰)", [], "위버스 라이브", "https://weverse.io/tws/live/0-159070876?hl=ko", ""],
-      ["2025-05-31", "wv-live", "기니 생파 파티원 구함", [], "위버스 라이브", "https://weverse.io/tws/live/2-159795913?hl=ko", ""],
-      ["2025-06-13", "wv-live", "지금 시간 괜찮은 42 드루와 (영자이)", [], "보이스 라이브", "https://weverse.io/tws/live/3-201505672?hl=ko", ""],
-      ["2025-06-23", "wv-live", "집에왔기니🤗🏠", [], "위버스 라이브", "https://weverse.io/tws/live/3-202525234?hl=ko", ""],
-      ["2025-06-30", "wv-live", "🥛🍞", ["신유"], "위버스 라이브", "https://weverse.io/tws/live/1-161237329?hl=ko", ""],
-      ["2025-07-12", "wv-live", "훙졔란:)", ["지훈"], "위버스 라이브", "https://weverse.io/tws/live/1-161648384?hl=ko", ""],
-      ["2025-07-17", "wv-live", "우유빵", [], "위버스 라이브", "https://weverse.io/tws/live/3-204360524?hl=ko", ""],
-      ["2025-08-25", "wv-live", "빵또 랜덤깡🤝🤝🤝🤝", ["도훈"], "위버스 라이브", "https://weverse.io/tws/live/2-163347503?hl=ko", ""],
-      ["2025-09-07", "wv-live", "여기 맞아요 들어오시면 됩니다☺️☺️", [], "위버스 라이브", "https://weverse.io/tws/live/2-164074330?hl=ko", ""],
-      ["2025-10-09", "wv-live", "안녕🤗", [], "위버스 라이브", "https://weverse.io/tws/live/3-211516031?hl=ko", ""],
-      ["2025-10-12", "wv-live", "사녹전에 잠깐 왔어용(영자이)", [], "위버스 라이브", "https://weverse.io/tws/live/2-165517498?hl=ko", ""],
-      ["2025-10-19", "wv-live", "시먀토크🌉 (with 영자이)", [], "위버스 라이브", "https://weverse.io/tws/live/2-165835916?hl=ko", ""],
-      ["2025-10-25", "wv-live", "안녕🤗", [], "위버스 라이브", "https://weverse.io/tws/live/1-166072034?hl=ko", ""],
-      ["2025-10-29", "wv-live", "작두즈", ["지훈", "경민"], "위버스 라이브", "https://weverse.io/tws/live/3-213119350?hl=ko", ""],
-      ["2026-12-05", "wv-live", "자기전에잠깐", [], "위버스 라이브", "https://weverse.io/tws/live/3-244638070", ""],
-      ["2026-11-29", "wv-live", "커몬커몬~", [], "위버스 라이브", "https://weverse.io/tws/live/2-181842004", ""],
-      ["2026-11-08", "wv-live", "밥묵자", [], "위버스 라이브", "https://weverse.io/tws/live/4-243591268", ""],
+      ["2024-08-30", "wv-live", "수박박🍉 먹방!", [], "위버스 라이브", "https://weverse.io/tws/live/3-177146369?hl=ko", "images/240830.jpg"],
+      ["2024-10-16", "wv-live", "영재의 방🚪", [], "위버스 라이브", "https://weverse.io/tws/live/2-150918756?hl=ko", "images/241016.jpg"],
+      ["2024-10-23", "wv-live", "영재의 스팟라이브🌃", [], "위버스 라이브", "https://weverse.io/tws/live/2-151282183?hl=ko", "images/241023.jpg"],
+      ["2025-01-15", "wv-live", "일상 속 고요함을 찾아서 / 수요일이 좋다! 영자이의 디너라디오", [], "위버스 라이브", "https://weverse.io/tws/live/3-189998699?hl=ko", "images/250115.jpg"],
+      ["2025-03-24", "wv-live", "간식타임🤗", [], "위버스 라이브", "https://weverse.io/tws/live/1-157345318?hl=ko", "images/250324.jpg"],
+      ["2025-05-11", "wv-live", "오늘이 가기 전에 42와 수다타임( KCON 모두 고생많으셨습니다🥰)", [], "위버스 라이브", "https://weverse.io/tws/live/0-159070876?hl=ko", "images/250511.jpg"],
+      ["2025-05-31", "wv-live", "기니 생파 파티원 구함", [], "위버스 라이브", "https://weverse.io/tws/live/2-159795913?hl=ko", "images/250531.jpg"],
+      ["2025-06-13", "wv-live", "지금 시간 괜찮은 42 드루와 (영자이)", [], "보이스 라이브", "https://weverse.io/tws/live/3-201505672?hl=ko", "images/250613.jpg"],
+      ["2025-06-23", "wv-live", "집에왔기니🤗🏠", [], "위버스 라이브", "https://weverse.io/tws/live/3-202525234?hl=ko", "images/250623.jpg"],
+      ["2025-06-30", "wv-live", "🥛🍞", ["신유"], "위버스 라이브", "https://weverse.io/tws/live/1-161237329?hl=ko", "images/250630.jpg"],
+      ["2025-07-12", "wv-live", "훙졔란:)", ["지훈"], "위버스 라이브", "https://weverse.io/tws/live/1-161648384?hl=ko", "images/250712.jpg"],
+      ["2025-07-17", "wv-live", "우유빵", ["신유"], "위버스 라이브", "https://weverse.io/tws/live/3-204360524?hl=ko", "images/250717.jpg"],
+      ["2025-08-25", "wv-live", "빵또 랜덤깡🤝🤝🤝🤝", ["도훈"], "위버스 라이브", "https://weverse.io/tws/live/2-163347503?hl=ko", "images/250825.jpg"],
+      ["2025-09-07", "wv-live", "여기 맞아요 들어오시면 됩니다☺️☺️", [], "위버스 라이브", "https://weverse.io/tws/live/2-164074330?hl=ko", "images/250907.jpg"],
+      ["2025-10-09", "wv-live", "안녕🤗", [], "위버스 라이브", "https://weverse.io/tws/live/3-211516031?hl=ko", "images/251009.jpg"],
+      ["2025-10-12", "wv-live", "사녹전에 잠깐 왔어용(영자이)", [], "위버스 라이브", "https://weverse.io/tws/live/2-165517498?hl=ko", "images/251012.jpg"],
+      ["2025-10-19", "wv-live", "시먀토크🌉 (with 영자이)", [], "위버스 라이브", "https://weverse.io/tws/live/2-165835916?hl=ko", "images/251019.jpg"],
+      ["2025-10-25", "wv-live", "안녕🤗", [], "위버스 라이브", "https://weverse.io/tws/live/1-166072034?hl=ko", "images/251025.jpg"],
+      ["2025-10-29", "wv-live", "작두즈", ["지훈", "경민"], "위버스 라이브", "https://weverse.io/tws/live/3-213119350?hl=ko", "images/251029.jpg"],
+      ["2026-12-05", "wv-live", "자기전에잠깐", [], "위버스 라이브", "https://weverse.io/tws/live/3-244638070", "images/261205.jpg"],
+      ["2026-11-29", "wv-live", "커몬커몬~", [], "위버스 라이브", "https://weverse.io/tws/live/2-181842004", "images/261129.jpg"],
+      ["2026-11-08", "wv-live", "밥묵자", [], "위버스 라이브", "https://weverse.io/tws/live/4-243591268", "images/261108.jpg"],
       ["2026-10-15", "wv-live", "🍗🍗", [], "위버스 라이브", "https://weverse.io/tws/live/3-242707601", ""],
       ["2026-09-20", "wv-live", "햇피와 기츄니🪼🐹", ["지훈"], "위버스 라이브", "https://weverse.io/tws/live/0-180398797", ""],
       ["2026-09-13", "wv-live", "저희 친합니다", ["도훈"], "위버스 라이브", "https://weverse.io/tws/live/1-180308159", ""],
@@ -963,7 +963,7 @@
       ["2026-02-01", "wv-live", "심심한 42 모여라🤗", [], "위버스 라이브", "https://weverse.io/tws/live/1-169401848", ""],
       ["2026-01-03", "wv-live", "암마롹스타", [], "위버스 라이브", "https://weverse.io/tws/live/0-168408684", ""],
       ["2026-11-16", "challenge", "LovesickChallenge", [], "챌린지", "https://youtube.com/shorts/v55k_QanKVA?si=A7FVkJOrkYoIel-M", ""],
-      ["2026-12-13", "cover", "TWS(투어스)의 내 이름을 불러줘 & 첫 만남은 계획대로 되지 않아를 시티팝 라이브로! [시티팝 카 라이브 3] | CITYPOP CAR LIVE 3", [], "커버", "https://youtu.be/E5myuUITbek", ""],
+      ["2026-12-13", "content", "TWS(투어스)의 내 이름을 불러줘 & 첫 만남은 계획대로 되지 않아를 시티팝 라이브로! [시티팝 카 라이브 3] | CITYPOP CAR LIVE 3", [], "커버", "https://youtu.be/E5myuUITbek", ""],
       ["2026-12-11", "instagram", "But, 42 is So Special 🎁", [], "", "https://www.instagram.com/p/DgzdyF2mMCe/", ""],
       ["2026-11-29", "cover", "Love Me Like That", [], "커버", "https://youtu.be/4eJTpB0ts6E?si=xb6G7gu1axiRzubb", ""],
       ["2026-11-29", "cover", "Blueming", ["경민"], "커버", "https://youtu.be/eguf37WhLKU?si=I0mSGtkGeRNRe92d", ""],
@@ -975,6 +975,13 @@
       ["2026-12-15", "fancam", "연애의 조건", [], "뮤직뱅크 글로벌 페스티벌 선공개", "https://youtu.be/uE2csiitM_I?si=yKrsbNQrtMwoS2_h", ""],
       ["2026-12-15", "challenge", "그런 남자들 여기 있잖아🖤", ["신유","도훈", "경민"], "챌린지", "https://youtube.com/shorts/VBIAJcDzS_U?si=CqSCz-Z6umnWQx98", ""],
       ["2025-10-24", "cover", "폰서트", ["경민"], "커버", "https://youtu.be/qtRCPzBpsA0?si=C_p6fF6d4xCp2-wP", ""],
+      ["2025-11-01", "wv-live", "오늘 하루도 고생한 42에게", [], "위버스 라이브", "https://weverse.io/tws/live/1-166324937?hl=ko", "images/251101.jpg"],
+      ["2025-11-06", "wv-live", "심야토크🌃", [], "위버스 라이브", "https://weverse.io/tws/live/3-213578870?hl=ko", "images/251106.jpg"],
+      ["2025-11-08", "wv-live", "기니나잇🌃", ["지훈","도훈"], "위버스 라이브", "https://weverse.io/tws/live/4-213755177?hl=ko", "images/251108.jpg"],
+      ["2025-11-18", "wv-live", "자기전에😏 (영재)", [], "위버스 라이브", "https://weverse.io/tws/live/3-214393739?hl=ko", "images/251118.jpg"],
+      ["2025-12-12", "wv-live", "탱글탱글 떡볶이 먹방🐹🐹", ["경민"], "위버스 라이브", "https://weverse.io/tws/live/2-167628238?hl=ko", "images/251212.jpg"],
+      ["2025-12-14", "wv-live", "감기조심;)", ["지훈"], "위버스 라이브", "https://weverse.io/tws/live/3-216061251?hl=ko", "images/251214.jpg"],
+      ["2025-12-19", "wv-live", "My New 이부자리 & 소울메이트 수달인형 소개(영자이)", [], "위버스 라이브", "https://weverse.io/tws/live/4-216345101?hl=ko", "images/251219.jpg"],
 
       // 병합된 위버스 포스트 데이터
   ["2026-12-12","wv-post","오늘 하루도 수고많으셨습니다🙇‍♂️🙇‍♂️",[],"","https://weverse.io/tws/artist/1-182091725",["https://phinf.wevpstatic.net/MjAyNjEyMTJfMTc0/MDAxNzk3MDg1NjY1MjE3.aWfMk5unizJST-U12KU4xHtpURt6sniOs6RRCmICmYYg.50WJVSyPahKB3-Qb27JFLtYp_Xren5YVvs4NzGp4f_wg.JPEG/Weverse_6c3cd.jpg?type=e1388_1388_stopgif_webp","https://phinf.wevpstatic.net/MjAyNjEyMTJfNjcg/MDAxNzk3MDg1NjYzNTE1.xysMonbmnao_Nz56143FZiKmxN_DkZmJGpqVryK7IoQg.esZ28riD1kxkbc7jUAJ_bGe6x_VG3E24TcNmNRFE5asg.JPEG/Weverse_3530c.jpg?type=e1388_1388_stopgif_webp","https://phinf.wevpstatic.net/MjAyNjEyMTJfMjc1/MDAxNzk3MDg1NjY3MTc3.X2yuemzKEQCXc2kyERUpmf3RuJIttHKVLXeUnapri3Mg.jkc4C_VuJcJ7hZt9A5QifrQX9wvhkOMqybiTFw7MHhog.JPEG/Weverse_bda2c.jpg?type=e1388_1388_stopgif_webp"]],
@@ -1723,8 +1730,8 @@
 
     function normalizeCategory(cat) {
       const c = String(cat || "").trim().toLowerCase();
-      if (c === "24/7 log" || c === "247shared" || c === "log-247" || c === "shared-247") {
-        return "vlog";
+      if (c === "vlog" || c === "브이로그" || c === "24/7 log" || c === "247shared" || c === "log-247" || c === "shared-247" || c === "콘텐츠") {
+        return "content";
       }
       return CATEGORY_LABELS[c] ? c : "fancam";
     }
@@ -1963,7 +1970,6 @@
         }
       }
 
-      // 사진이 없거나 로딩 실패 시 모든 카테고리 흰색 단색 창 표시
       const fallbackPoster = `<div class="w-full h-full bg-white border-b border-gray-100"></div>`;
       const fallbackHiddenPoster = `<div style="display:none;" class="w-full h-full bg-white border-b border-gray-100"></div>`;
 
@@ -1985,6 +1991,15 @@
       return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="block ${aspectClass} w-full overflow-hidden bg-white">
         ${inner}
       </a>`;
+    }
+
+    // 동행 멤버 뱃지 HTML 생성 공용 함수
+    function buildMemberBadgesHtml(item) {
+      const members = (item.members || []).filter(m => m && m !== "영재");
+      if (!members.length) return "";
+      return `<div class="flex items-center flex-wrap gap-1">${members
+        .map(m => `<span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-amber-300 bg-amber-50 text-amber-700">${escapeHtml(m)}</span>`)
+        .join("")}</div>`;
     }
 
     function getFancamTag(item) {
@@ -2023,8 +2038,10 @@
       </article>`;
     }
 
+    // 커버 카드 (멤버 뱃지 포함)
     function renderCoverCard(item) {
       const dotDate = formatDotDate(item.date);
+      const memberBadgesHtml = buildMemberBadgesHtml(item);
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass: "aspect-video",
@@ -2035,7 +2052,10 @@
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-teal-400 hover:shadow-md transition flex flex-col">
         ${mediaHtml}
         <div class="p-3 sm:px-4 sm:py-3.5 flex flex-col gap-1 sm:gap-1.5">
-          <div class="text-[11px] sm:text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</div>
+          <div class="flex items-center justify-between gap-1 flex-wrap">
+            <span class="text-[11px] sm:text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
+            ${memberBadgesHtml}
+          </div>
           <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[13px] sm:text-[15px] font-bold text-gray-900 group-hover:text-teal-700 line-clamp-2 leading-snug">
             ${escapeHtml(item.title)}
           </a>
@@ -2066,17 +2086,13 @@
 
     function renderChallengeCard(item) {
       const dotDate = formatDotDate(item.date);
-      const members = (item.members || []).filter(m => m !== "영재");
+      const memberBadgesHtml = buildMemberBadgesHtml(item);
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass: "aspect-[9/16]",
         displayTitle: item.title,
         isVertical: true
       });
-
-      const memberBadgesHtml = members.length
-        ? `<div class="flex items-center flex-wrap gap-1">${members.map(m => `<span class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-amber-300 bg-amber-50 text-amber-700">${escapeHtml(m)}</span>`).join("")}</div>`
-        : "";
 
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-violet-300 hover:shadow-md transition flex flex-col">
         ${mediaHtml}
@@ -2092,11 +2108,14 @@
       </article>`;
     }
 
+    // 기본 카드 (위버스 라이브, 콘텐츠 포함 — 멤버 뱃지 표시)
     function renderDefaultCard(item) {
       const dotDate = formatDotDate(item.date);
       const cat = normalizeCategory(item.category);
       const catLabel = CATEGORY_LABELS[cat] || cat;
-      const aspectClass = cat === "vlog" ? "aspect-video" : "aspect-[4/3]";
+      const aspectClass = cat === "content" ? "aspect-video" : "aspect-[4/3]";
+      const showMemberBadge = cat === "wv-live" || cat === "content";
+      const memberBadgesHtml = showMemberBadge ? buildMemberBadgesHtml(item) : "";
 
       const mediaHtml = buildMediaBlock(item, {
         aspectClass,
@@ -2107,9 +2126,12 @@
       return `<article class="group bg-white rounded-2xl border border-gray-200/90 overflow-hidden hover:border-green-400 hover:shadow-md transition flex flex-col">
         ${mediaHtml}
         <div class="p-3 sm:px-4 sm:py-3.5 flex flex-col gap-1 sm:gap-1.5">
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded-full border border-green-300 bg-green-50 text-green-700 text-[10px] sm:text-[11px] font-bold">${escapeHtml(catLabel)}</span>
-            <span class="text-[11px] sm:text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full border border-green-300 bg-green-50 text-green-700 text-[10px] sm:text-[11px] font-bold">${escapeHtml(catLabel)}</span>
+              <span class="text-[11px] sm:text-xs font-medium text-gray-400">${escapeHtml(dotDate)}</span>
+            </div>
+            ${memberBadgesHtml}
           </div>
           <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-[13px] sm:text-[15px] font-bold text-gray-900 group-hover:text-green-700 line-clamp-2 leading-snug">
             ${escapeHtml(item.title)}
@@ -2118,7 +2140,6 @@
       </article>`;
     }
 
-    // 카테고리 옆 갯수 표시 제거
     function renderChips() {
       const chipsEl = document.getElementById("categoryChips");
 
@@ -2180,7 +2201,6 @@
       const grid = document.getElementById("archiveGrid");
       const empty = document.getElementById("emptyState");
 
-      // 챌린지는 한 줄에 5개(lg:grid-cols-5), 나머지는 한 줄에 4개(lg:grid-cols-4)
       if (state.category === "challenge") {
         grid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4";
       } else {
@@ -2278,7 +2298,7 @@
       currentThumbDataUrl = "";
       updateThumbPreview("");
       document.getElementById("itemDate").value = "2026-07-05";
-      document.getElementById("itemCategory").value = "instagram";
+      document.getElementById("itemCategory").value = "content";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
